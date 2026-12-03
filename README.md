@@ -1,0 +1,31 @@
+# Sestdienas kursa projekti
+
+## Iesniegtie darbi
+
+Atjaunots 2026-12-03 17:01. **X** — darba faili ir repozitorijā, **–** — nav iesniegts.
+Tabula rāda tikai to, vai darbs ir iesniegts, nevis tā vērtējumu.
+Piezīmēs zem tabulas norādīti arī liekie faili un tas, kas vēl jāizlabo.
+
+| Students | Game of Life | Labirints |
+|---|:---:|:---:|
+| [Anastasija Plotnikova](https://github.com/anasteti4ka) | X | X |
+| [Artur Litvinov](https://github.com/firuzmax) | – | X ¹ |
+| [Arturs](https://github.com/Arturs28) | X | X |
+| [Atinava](https://github.com/Atinava) | X | X |
+| [Jānis](https://github.com/Janis9012) | X ² | X |
+| [Marta](https://github.com/medinika33-blip) | X | X |
+| [Oskars](https://github.com/pullaoskars) | X ³ | X |
+| [Vadims Nesteruks](https://github.com/vadimsnesteruks-spec) | X | X |
+
+¹ Darbs ir `pacman_game.html`. Liekie faili: `maze_15x25_Untitled-1.txt` (kartes kopija bez nosaukuma) un `pacman_game_check.js`.
+
+² Lieks fails: `hello.py` (cits mēģinājums).
+
+³ Lieks fails: `game of life` (tukšs, bez paplašinājuma).
+
+Ja tavs darbs ir gatavs, bet tabulā nav atzīmēts, iesūti to ar Pull Request.
+
+## Darbi
+
+- **Game of Life** — Konveja šūnu simulācija ar grafisko saskarni un paša izdomātiem papildinājumiem. [Noteikumi](game-of-life/RULES.md) · [Apraksts](game-of-life/README.md)
+- **Labirints** — programma, kas nolasa labirintu no teksta faila, atrod un parāda ceļu no sākuma līdz mērķim. [Noteikumi](maze/RULES.md) · [Apraksts](maze/README.md)

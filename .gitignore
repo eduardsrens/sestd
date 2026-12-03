@@ -1,1 +1,29 @@
-__pycache__/hello.cpython-313.pyc
+# Lokāli lejupielādētie dati
+*.parquet
+*.csv
+*.gz
+data/
+
+# Uztrenēti neironu tīklu svari
+*.pt
+*.keras
+
+# Python kešatmiņa un virtuālās vides
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# IDE un OS faili
+.vscode/
+.idea/
+.DS_Store
+
+# Vēl nerādītie darbi. Lai darbu parādītu, aizkomentē tā rindu ar #,
+# iecommito mapi kopā ar šo failu un papildini README.md.
+/tic-tac-toe/
+/blackjack/
+/imdb/
+/signs/
+/snake/
