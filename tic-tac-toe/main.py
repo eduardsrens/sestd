@@ -13,7 +13,7 @@ from tkinter import ttk
 # === KONFIGURĀCIJA ===
 BOARD_SIZE = 15
 WIN_LEN = 5
-MOVE_TIMEOUT = 1.0  # Sekundes vienam gājienam / Swap2 lēmumam
+MOVE_TIMEOUT = 1.0  # Sekundes vienam gājienam
 # Ceļi tiek rēķināti no šī faila, tāpēc turnīru var palaist no jebkuras mapes
 ROOT = Path(__file__).resolve().parent
 BOTS_PATTERNS = (str(ROOT / "*" / "bot.py"), str(ROOT / "studenti" / "*" / "bot.py"))
@@ -51,7 +51,7 @@ def check_winner(board: list[list[str]], last_r: int, last_c: int, player: str) 
 def load_bots(pattern: str) -> list[dict]:
     """Noskenē norādīto ceļu un ielādē derīgos botus."""
     bots = []
-    required_funcs = ["get_move", "swap2_propose", "swap2_respond", "swap2_final_choice"]
+    required_funcs = ["get_move"]
 
     for file_str in sorted(glob.glob(pattern)):
         path = Path(file_str)
@@ -70,9 +70,6 @@ def load_bots(pattern: str) -> list[dict]:
                 "id": student_folder,
                 "name": getattr(module, "BOT_NAME", student_folder),
                 "get_move": module.get_move,
-                "swap2_propose": module.swap2_propose,
-                "swap2_respond": module.swap2_respond,
-                "swap2_final_choice": module.swap2_final_choice,
             })
         except Exception as e:
             print(f"[IELĀDES KĻŪDA] {file_str}: {e}")
@@ -101,107 +98,17 @@ def run_with_timeout(func, *args):
         executor.shutdown(wait=False, cancel_futures=True)
 
 
-def validate_moves_list(board: list[list[str]], moves, expected_symbols: list[str]) -> bool:
-    """Pārbauda Swap2 gājienu sarakstu (garums, simboli, koordinātu brīvība un unikalitāte)."""
-    if not isinstance(moves, (list, tuple)) or len(moves) != len(expected_symbols):
-        return False
-
-    seen_coords = set()
-    symbols = []
-    for item in moves:
-        if not isinstance(item, (list, tuple)) or len(item) != 3:
-            return False
-        r, c, sym = item
-        if not is_valid_coord(r, c) or board[r][c] != "_" or (r, c) in seen_coords:
-            return False
-        seen_coords.add((r, c))
-        symbols.append(sym)
-
-    return sorted(symbols) == sorted(expected_symbols)
-
-
 def play_match(p1: dict, p2: dict, on_board=None, on_assignment=None, on_timing=None) -> tuple[str, str]:
     """
-    Izspēlē vienu pilnu partiju (Swap2 atklātne + pamatspēle).
-    p1 = 1. spēlētājs (izliek pirmās 3 figūras), p2 = 2. spēlētājs.
+    Izspēlē vienu pilnu partiju. p1 spēlē ar 'X' un sāk, p2 spēlē ar 'O'.
     Atgriež: (uzvarētāja_id vai 'DRAW', apraksts)
     """
     board = create_board()
-    swap_cells = set()
-    returned_cells = set()
-
-    # === 1. SOLIS: Swap2 — 1. spēlētājs uzliek 2x 'X' un 1x 'O' ===
-    try:
-        opening_moves = run_with_timeout(p1["swap2_propose"], board)
-    except TimeoutError:
-        return p2["id"], f"{p1['name']} pārsniedza laiku (swap2_propose)"
-    except Exception as e:
-        return p2["id"], f"{p1['name']} kļūda swap2_propose: {e}"
-
-    if not validate_moves_list(board, opening_moves, ["X", "X", "O"]):
-        return p2["id"], f"{p1['name']} nelegāls sākuma izvietojums: {opening_moves}"
-
-    for r, c, sym in opening_moves:
-        board[r][c] = sym
-        swap_cells.add((r, c))
-    if on_board:
-        on_board(copy.deepcopy(board), set(swap_cells), set(returned_cells))
-
-    # === 2. SOLIS: Swap2 — 2. spēlētājs izvēlas darbību ===
-    try:
-        response = run_with_timeout(p2["swap2_respond"], board)
-    except TimeoutError:
-        return p1["id"], f"{p2['name']} pārsniedza laiku (swap2_respond)"
-    except Exception as e:
-        return p1["id"], f"{p2['name']} kļūda swap2_respond: {e}"
-
-    if not isinstance(response, dict) or "action" not in response:
-        return p1["id"], f"{p2['name']} atgrieza nederīgu Swap2 atbildi"
-
-    action = response["action"]
-    bot_x = None
-    bot_o = None
-
-    if action == "TAKE_O":
-        bot_x, bot_o = p1, p2
-    elif action == "TAKE_X":
-        bot_x, bot_o = p2, p1
-    elif action == "PLACE_TWO":
-        extra_moves = response.get("moves")
-        if not validate_moves_list(board, extra_moves, ["X", "O"]):
-            return p1["id"], f"{p2['name']} nelegāli papildgājieni (PLACE_TWO)"
-        for r, c, sym in extra_moves:
-            board[r][c] = sym
-            swap_cells.add((r, c))
-            returned_cells.add((r, c))
-        if on_board:
-            on_board(copy.deepcopy(board), set(swap_cells), set(returned_cells))
-
-        # === 3. SOLIS: 1. spēlētājs izvēlas galīgo krāsu ===
-        try:
-            final_sym = run_with_timeout(p1["swap2_final_choice"], board)
-        except TimeoutError:
-            return p2["id"], f"{p1['name']} pārsniedza laiku (swap2_final_choice)"
-        except Exception as e:
-            return p2["id"], f"{p1['name']} kļūda swap2_final_choice: {e}"
-
-        if final_sym == "X":
-            bot_x, bot_o = p1, p2
-        elif final_sym == "O":
-            bot_x, bot_o = p2, p1
-        else:
-            return p2["id"], f"{p1['name']} nederīga krāsas izvēle: {final_sym}"
-    else:
-        return p1["id"], f"{p2['name']} nezināma Swap2 darbība: {action}"
-
     if on_assignment:
-        on_assignment(bot_x, bot_o)
+        on_assignment(p1, p2)
+    turn_order = [("X", p1), ("O", p2)]
 
-    # === 4. SOLIS: Pamatspēli sāk 'O' (4. vai 6. gājiens) ===
-    placed_count = sum(cell != "_" for row in board for cell in row)
-    turn_order = [("O", bot_o), ("X", bot_x)]
-
-    for step in range(BOARD_SIZE * BOARD_SIZE - placed_count):
+    for step in range(BOARD_SIZE * BOARD_SIZE):
         symbol, current_bot = turn_order[step % 2]
         opponent_bot = turn_order[(step + 1) % 2][1]
 
@@ -230,12 +137,11 @@ def play_match(p1: dict, p2: dict, on_board=None, on_assignment=None, on_timing=
             return opponent_bot["id"], f"{current_bot['name']} nelegāls gājiens: {(r, c)}"
 
         board[r][c] = symbol
-        total_moves = placed_count + step + 1
         if on_board:
-            on_board(copy.deepcopy(board), set(swap_cells), set(returned_cells))
+            on_board(copy.deepcopy(board))
 
         if check_winner(board, r, c, symbol):
-            return current_bot["id"], f"5 rindā ({symbol}, {total_moves}. gājienā)"
+            return current_bot["id"], f"5 rindā ({symbol}, {step + 1}. gājienā)"
 
     return "DRAW", "Laukums pilns (neizšķirts)"
 
@@ -323,7 +229,7 @@ class TournamentGUI:
     def __init__(self, root):
         self.root = root
         self.root.title("Gomoku turnīra vadība")
-        self.root.geometry("1280x760")
+        self.root.geometry("1600x760")
         self.root.configure(bg="#eef1f5")
 
         self.bots = load_all_bots()
@@ -406,7 +312,7 @@ class TournamentGUI:
         self.board_canvas.pack()
         self._draw_grid_once()
 
-        right = tk.Frame(body, bg="white", width=330)
+        right = tk.Frame(body, bg="white", width=760)
         right.pack(side="right", fill="y")
         standings_tab = tk.Frame(right, bg="white")
         standings_tab.pack(fill="both", expand=True)
@@ -417,10 +323,10 @@ class TournamentGUI:
         self.standings = ttk.Treeview(standings_tab, columns=columns,
                                       show="headings", height=8)
         headings = ("V.", "Dalībnieks", "Pkt", "S", "U", "N", "Z", "Laiks")
-        widths = (38, 150, 48, 38, 38, 38, 38, 75)
+        widths = (38, 180, 48, 38, 38, 38, 38, 75)
         for column, heading, width in zip(columns, headings, widths):
             self.standings.heading(column, text=heading)
-            self.standings.column(column, width=width, anchor="center")
+            self.standings.column(column, width=width, minwidth=width, stretch=False, anchor="center")
         self.standings.pack(fill="both", expand=False, padx=4, pady=(0, 4))
 
         archive_tab = tk.Frame(right, bg="white")
@@ -436,10 +342,10 @@ class TournamentGUI:
             height=10,
         )
         archive_headings = ("Nr.", "Pirmais", "Otrais", "Laiks 1", "Laiks 2", "Rez.", "Gājiens")
-        archive_widths = (38, 100, 100, 58, 58, 58, 58)
+        archive_widths = (38, 240, 240, 65, 65, 65, 65)
         for column, heading, width in zip(archive_columns, archive_headings, archive_widths):
             self.archive_table.heading(column, text=heading)
-            self.archive_table.column(column, width=width, anchor="center")
+            self.archive_table.column(column, width=width, minwidth=width, stretch=False, anchor="center")
         self.archive_table.pack(fill="both", expand=True, padx=4, pady=4)
 
         bottom = tk.Frame(self.root, bg="#eef1f5")
@@ -468,28 +374,15 @@ class TournamentGUI:
             canvas.create_line(pos, margin, pos, size - margin, fill="#8d663b", tags="grid")
             canvas.create_line(margin, pos, size - margin, pos, fill="#8d663b", tags="grid")
 
-    def draw_board(self, board, special_cells=None, returned_cells=None):
+    def draw_board(self, board):
         canvas = self.board_canvas
         canvas.delete("pieces")
         size = 510
         margin = 15
         cell = (size - 2 * margin) / BOARD_SIZE
 
-        special_cells = special_cells or set()
-        returned_cells = returned_cells or set()
-
         for r in range(BOARD_SIZE):
             for c in range(BOARD_SIZE):
-                if (r, c) in special_cells:
-                    left = margin + c * cell
-                    top = margin + r * cell
-                    fill = "#947a51" if (r, c) in returned_cells else "#b9a06f"
-                    canvas.create_rectangle(
-                        left, top, left + cell, top + cell,
-                        fill=fill,
-                        outline="#8d663b",
-                        tags="pieces",
-                    )
                 value = board[r][c]
                 if value == "_":
                     continue
@@ -599,13 +492,10 @@ class TournamentGUI:
         self.running = False
         self.status_var.set("Turnīra apturēšana...")
 
-    def board_callback(self, board, swap_cells=None, returned_cells=None):
+    def board_callback(self, board):
         with self._board_lock:
             self.current_board = board
-        self.root.after(
-            0,
-            lambda b=board, sc=swap_cells, rc=returned_cells: self.draw_board(b, sc, rc),
-        )
+        self.root.after(0, lambda b=board: self.draw_board(b))
         delay = max(0.0, float(self.delay_var.get()))
         if delay > 0:
             time.sleep(delay)

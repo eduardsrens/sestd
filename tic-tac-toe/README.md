@@ -1,4 +1,4 @@
-# Tic-Tac-Toe botu turnīrs (15 × 15, Swap2)
+# Tic-Tac-Toe botu turnīrs (15 × 15)
 
 Noteikumi un bota specifikācija: [RULES.md](RULES.md).
 
@@ -9,8 +9,15 @@ obligātās funkcijas, bots tiek izlaists, un konsolē parādās iemesls.
 
 | Fails | Nozīme |
 |---|---|
-| `tournament.py` | Turnīrs |
-| `Test1` – `Test4` | Testa boti |
+| `main.py` | Turnīrs: `python main.py` ar logu, `python main.py --cli` konsolē |
+| `singleplayer.py` | Spēle pret jebkuru turnīra botu: tu esi X un sāc pirmais; iekrāso pretinieka trijniekus un četriniekus |
+| `Test1` | Testa bots „IQ 1”: vājākais; uzvar vai bloķē piecinieku, citādi nejauša rūtiņa blakus akmeņiem |
+| `Test2` | Testa bots „GreedyAI 2”: uzvar vai bloķē piecinieku, citādi labākā rūtiņa pēc savām līnijām (bez pārlases) |
+| `Test3` | Testa bots „Iterative Negamax”: negamax ar alfa-beta un iteratīvu padziļināšanu |
+| `Test4` | Testa bots „Peteris v1”: stiprākais (draudu meklēšana, PVS, transpozīciju tabula) |
+
+Testa boti ir sakārtoti pēc spēka: sāc ar `Test1` un mēģini pakāpeniski uzvarēt arvien stiprākus. Testa botos ir arī
+Swap2 funkcijas no citu grupu turnīra. Šeit tās netiek izmantotas, tev pietiek ar `get_move`.
 
 ## Kur to izmanto praksē
 
@@ -23,4 +30,3 @@ Lēmumi pret pretinieku: gājienu pārlase, pozīcijas novērtēšana, minimax.
 | Sarunas un izsoles | piedāvājuma izvēle, rēķinoties ar otras puses labāko atbildi |
 | Cenu konkurence | cenas izvēle, paredzot konkurenta reakciju |
 | Robotu sacensības | manevra izvēle pret aktīvu pretinieku |
-| Godīga dalīšana | Swap2 ideja "viens dala, otrs izvēlas" mantas vai darbu sadalē |

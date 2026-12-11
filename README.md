@@ -30,4 +30,5 @@ Ja tavs darbs ir gatavs, bet tabulā nav atzīmēts, iesūti to ar Pull Request.
 - **Game of Life** — Konveja šūnu simulācija ar grafisko saskarni un paša izdomātiem papildinājumiem. [Noteikumi](game-of-life/RULES.md) · [Apraksts](game-of-life/README.md)
 - **Labirints** — programma, kas nolasa labirintu no teksta faila, atrod un parāda ceļu no sākuma līdz mērķim. [Noteikumi](maze/RULES.md) · [Apraksts](maze/README.md)
 - **Blackjack** — botu turnīrs: katrs bots izvēlas likmi un gājienus pret dīleri no kopīgas kurpes; uzvar bots ar lielāko žetonu skaitu. [Noteikumi](blackjack/RULES.md) · [Apraksts](blackjack/README.md)
+- **Tic-Tac-Toe** — bots 15 × 15 laukumam: uzvar 5 simboli pēc kārtas; boti sacenšas turnīrā, pret katru var uzspēlēt arī pats. [Noteikumi](tic-tac-toe/RULES.md) · [Apraksts](tic-tac-toe/README.md)
 - **Čūska, kas mācās** — čūska ar Q-learning pati iemācās ķert ābolus un izvairīties no sienām. [Noteikumi](snake/RULES.md) · [Apraksts](snake/README.md)
