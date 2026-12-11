@@ -2,20 +2,20 @@
 
 ## Iesniegtie darbi
 
-Atjaunots 2026-12-03 17:01. **X** — darba faili ir repozitorijā, **–** — nav iesniegts.
+Atjaunots 2026-12-11. **X** — darba faili ir repozitorijā, **–** — nav iesniegts.
 Tabula rāda tikai to, vai darbs ir iesniegts, nevis tā vērtējumu.
 Piezīmēs zem tabulas norādīti arī liekie faili un tas, kas vēl jāizlabo.
 
-| Students | Game of Life | Labirints |
-|---|:---:|:---:|
-| [Anastasija](https://github.com/anasteti4ka) | X | X |
-| [Artur](https://github.com/firuzmax) | – | X ¹ |
-| [Arturs](https://github.com/Arturs28) | X | X |
-| [Atinava](https://github.com/Atinava) | X | X |
-| [Jānis](https://github.com/Janis9012) | X ² | X |
-| [Marta](https://github.com/medinika33-blip) | X | X |
-| [Oskars](https://github.com/pullaoskars) | X ³ | X |
-| [Vadims](https://github.com/vadimsnesteruks-spec) | X | X |
+| Students | Game of Life | Labirints | Tic-Tac-Toe |
+|---|:---:|:---:|:---:|
+| [Anastasija](https://github.com/anasteti4ka) | X | X | – |
+| [Artur](https://github.com/firuzmax) | – | X ¹ | X |
+| [Arturs](https://github.com/Arturs28) | X | X | – |
+| [Atinava](https://github.com/Atinava) | X | X | – |
+| [Jānis](https://github.com/Janis9012) | X ² | X | – |
+| [Marta](https://github.com/medinika33-blip) | X | X | – |
+| [Oskars](https://github.com/pullaoskars) | X ³ | X | – |
+| [Vadims](https://github.com/vadimsnesteruks-spec) | X | X | – |
 
 ¹ Darbs ir `pacman_game.html`. Liekie faili: `maze_15x25_Untitled-1.txt` (kartes kopija bez nosaukuma) un `pacman_game_check.js`.
 
