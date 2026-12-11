@@ -303,7 +303,7 @@ def run_batch(args):
 def _run_batch(args):
     n, seed = args
     random.seed(seed)
-    bot = load_module(ROOT / "artur_litvinov" / "bot.py", "mybot")
+    bot = load_module(ROOT / "bot.py", "mybot")
     wins = {k: [0.0, 0.0, 0.0] for k in VARIANTS}
     finals = {k: 0.0 for k in VARIANTS}
     opp_wins = {}
