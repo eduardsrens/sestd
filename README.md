@@ -8,7 +8,7 @@ Piezīmēs zem tabulas norādīti arī liekie faili un tas, kas vēl jāizlabo.
 
 | Students | Game of Life | Labirints | Tic-Tac-Toe |
 |---|:---:|:---:|:---:|
-| [Anastasija](https://github.com/anasteti4ka) | X | X | – |
+| [Anastasija](https://github.com/anasteti4ka) | X | X | X |
 | [Artur](https://github.com/firuzmax) | – | X ¹ | X |
 | [Arturs](https://github.com/Arturs28) | X | X | – |
 | [Atinava](https://github.com/Atinava) | X | X | – |
