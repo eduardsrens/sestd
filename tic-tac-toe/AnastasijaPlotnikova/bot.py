@@ -365,4 +365,3 @@ def swap2_final_choice(board):
     x_count = sum(cell == "X" for row in board for cell in row)
     o_count = sum(cell == "O" for row in board for cell in row)
     return "O" if o_count >= x_count else "X"
-#
