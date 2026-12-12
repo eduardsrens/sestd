@@ -12,17 +12,11 @@ Palaišana: python singleplayer.py
 
 import threading
 import tkinter as tk
-from concurrent.futures import TimeoutError
 from tkinter import ttk
 
-from main import (
-    BOARD_SIZE as N,
-    MOVE_TIMEOUT,
-    create_board,
-    is_valid_coord,
-    load_all_bots,
-    run_with_timeout,
-)
+from tournament import BOARD_SIZE as N
+from tournament import BotError, Player, Stopped, check_move, discover
+from tournament import new_board as create_board
 
 EMPTY, HUMAN, BOT = "_", "X", "O"
 DIRECTIONS = ((0, 1), (1, 0), (1, 1), (1, -1))
@@ -33,14 +27,17 @@ PAD = 28                   # atstarpe ap laukumu (koordinātu numuriem)
 # Krāsu paletes: board, line, label, x, o, last_fill, last_outline, win,
 # four_fill (četrinieks), four_mark (kur bloķēt), three_fill (trijnieks), three_mark
 PALETTES = {
-    "Gaišā": dict(board="#dfe7ee", line="#7d8fa3", label="#4a5a6c", x="#c0392b", o="#1d6f6a",
-                  last_fill="#fff3c4", last_outline="#e08a00", win="#a8dba0",
+    "Modernā": dict(app_bg="#edf2f7", panel="#ffffff", board="#dce7ef", line="#9bb0c2", label="#60758a",
+                    x="#d1495b", o="#168aad", last_fill="#fff1bd", last_outline="#e3a008", win="#b7dfb5",
+                    four_fill="#f5c2c7", four_mark="#c9184a", three_fill="#ffe2a8", three_mark="#f48c06"),
+    "Gaišā": dict(app_bg="#eef1f5", panel="#f8fafc", board="#dfe7ee", line="#7d8fa3", label="#4a5a6c",
+                  x="#c0392b", o="#1d6f6a", last_fill="#fff3c4", last_outline="#e08a00", win="#a8dba0",
                   four_fill="#f4a6a6", four_mark="#d62828", three_fill="#ffd59a", three_mark="#e67e22"),
-    "Koks": dict(board="#e8c99b", line="#8a6436", label="#6b4a22", x="#1b1b1b", o="#1f3f8a",
-                 last_fill="#f7e3bd", last_outline="#b03a2e", win="#9ccc8c",
+    "Koks": dict(app_bg="#ede2cf", panel="#f7f0e4", board="#e8c99b", line="#8a6436", label="#6b4a22",
+                 x="#1b1b1b", o="#1f3f8a", last_fill="#f7e3bd", last_outline="#b03a2e", win="#9ccc8c",
                  four_fill="#e98f86", four_mark="#b71c1c", three_fill="#f5d36b", three_mark="#c25e00"),
-    "Tumšā": dict(board="#263238", line="#4f6470", label="#9fb3bf", x="#ff6b6b", o="#4dd0e1",
-                  last_fill="#37474f", last_outline="#ffca28", win="#2f6b3c",
+    "Tumšā": dict(app_bg="#1c2529", panel="#263238", board="#30414a", line="#58717e", label="#b8c7cf",
+                  x="#ff7b7b", o="#55d6d0", last_fill="#455a64", last_outline="#ffca28", win="#3d8063",
                   four_fill="#7a2e36", four_mark="#ff5252", three_fill="#6b5a24", three_mark="#ffb74d"),
 }
 
@@ -50,10 +47,7 @@ PALETTES = {
 # ---------------------------------------------------------------------------
 def load_bot_options() -> dict[str, dict]:
     """Atgriež {etiķete: bots} visiem pieejamajiem botiem."""
-    options = {}
-    for b in load_all_bots():
-        options[f"{b['name']} ({b['id']})"] = b
-    return options
+    return {b.label: b for b in discover()[0]}
 
 
 # ---------------------------------------------------------------------------
@@ -140,13 +134,19 @@ def cell_name(r, c):
 class SinglePlayerGUI:
     def __init__(self, root, bot_options):
         self.root = root
-        root.title("5 pēc kārtas — spēle pret botu")
+        root.title("Gomoku — 5 pēc kārtas")
         root.resizable(False, False)
+        root.geometry("720x780")
         self.bot_options = bot_options
         self.bot = None
 
-        top = tk.Frame(root, padx=12, pady=6)
+        style = ttk.Style(root)
+        style.theme_use("clam")
+
+        top = tk.Frame(root, padx=16, pady=10)
+        self.top = top
         top.pack(fill="x")
+        tk.Label(top, text="GOMOKU", font=("Segoe UI Semibold", 20), fg="#168aad").pack(side="left", padx=(0, 18))
         tk.Label(top, text="Pretinieks:", font=("Segoe UI", 10)).pack(side="left")
         labels = list(bot_options)
         self.bot_choice = tk.StringVar(value=labels[0] if labels else "")
@@ -162,21 +162,24 @@ class SinglePlayerGUI:
                   font=("Segoe UI", 10), padx=10).pack(side="right")
 
         self.show_threats = tk.BooleanVar(value=True)
-        tk.Checkbutton(root, text="Rādīt pretinieka trijniekus un četriniekus",
-                       variable=self.show_threats, command=self.redraw,
-                       font=("Segoe UI", 10), padx=12, anchor="w").pack(fill="x")
+        self.threat_check = tk.Checkbutton(root, text="Rādīt pretinieka trijniekus un četriniekus",
+                                           variable=self.show_threats, command=self.redraw,
+                                           font=("Segoe UI", 10), padx=16, anchor="w")
+        self.threat_check.pack(fill="x")
 
-        self.status = tk.Label(root, font=("Segoe UI", 13, "bold"), anchor="w", padx=12, pady=4)
+        self.status = tk.Label(root, font=("Segoe UI", 13, "bold"), anchor="w", padx=16, pady=5)
         self.status.pack(fill="x")
-        self.info = tk.Label(root, font=("Segoe UI", 10), fg="#444", anchor="w", padx=12)
+        self.info = tk.Label(root, font=("Segoe UI", 10), fg="#60758a", anchor="w", padx=16)
         self.info.pack(fill="x")
 
         size = 2 * PAD + CELL * N
-        self.canvas = tk.Canvas(root, width=size, height=size, bg=self.pal["board"], highlightthickness=0)
-        self.canvas.pack(padx=12, pady=6)
+        self.canvas = tk.Canvas(root, width=size, height=size, bg=self.pal["board"], highlightthickness=1,
+                                highlightbackground="#91a4b5")
+        self.canvas.pack(padx=16, pady=8)
         self.canvas.bind("<Button-1>", self.on_click)
 
-        legend = tk.Frame(root, padx=12, pady=6)
+        legend = tk.Frame(root, padx=16, pady=8)
+        self.legend = legend
         legend.pack(fill="x")
         self.four_swatch = tk.Label(legend, width=2)
         self.four_swatch.pack(side="left", padx=(0, 4))
@@ -188,6 +191,8 @@ class SinglePlayerGUI:
                  font=("Segoe UI", 9)).pack(side="left")
 
         self.game_id = 0
+        self.player = None         # bota process (tournament.Player) pašreizējai spēlei
+        self.stop = threading.Event()
         self.board = create_board()
         self.phase = "idle"        # idle | human | bot | over
         self.last = None
@@ -203,13 +208,16 @@ class SinglePlayerGUI:
             self.say("Neviens bots nav ielādēts")
             return
         self.bot = self.bot_options[label]
+        self.end_bot()
+        self.stop = threading.Event()
+        self.player = Player(self.bot)   # bots darbojas savā procesā
         self.game_id += 1          # atceļ iepriekšējās spēles bota atbildi
         self.board = create_board()
         self.last = None
         self.win_ends = None
         self.phase = "human"
         self.redraw()
-        self.info.config(text=f"Tu: X    {self.bot['name']}: O")
+        self.info.config(text=f"Tu: X    {self.bot.name}: O")
         self.say("Tavs gājiens (X)")
 
     def on_click(self, event):
@@ -221,7 +229,7 @@ class SinglePlayerGUI:
         if self.make_move(r, c, HUMAN):
             return
         self.phase = "bot"
-        self.say(f"{self.bot['name']} (O) domā...")
+        self.say(f"{self.bot.name} (O) domā...")
         self.start_bot_move()
 
     def start_bot_move(self):
@@ -229,15 +237,16 @@ class SinglePlayerGUI:
         result = {}
         gid = self.game_id
         board = [row[:] for row in self.board]
-        get_move = self.bot["get_move"]
+        player, stop = self.player, self.stop
 
         def worker():
             try:
-                result["move"] = run_with_timeout(get_move, board, BOT)
-            except TimeoutError:
-                result["error"] = f"pārsniedza laiku ({MOVE_TIMEOUT}s)"
-            except Exception as e:
-                result["error"] = f"kļūda kodā: {e}"
+                result["move"], _ = player.move(board, BOT, stop)
+                check_move(board, result["move"])
+            except Stopped:
+                pass
+            except BotError as e:
+                result["error"] = str(e)
 
         thread = threading.Thread(target=worker, daemon=True)
         thread.start()
@@ -252,15 +261,9 @@ class SinglePlayerGUI:
         if "error" in result:
             self.bot_forfeit(result["error"])
             return
-        move = result.get("move")
-        try:
-            r, c = move
-        except Exception:
-            self.bot_forfeit(f"nederīgs gājiena formāts: {move!r}")
+        if "move" not in result:
             return
-        if not is_valid_coord(r, c) or self.board[r][c] != EMPTY:
-            self.bot_forfeit(f"nelegāls gājiens: {move!r}")
-            return
+        r, c = result["move"]
         if self.make_move(r, c, BOT):
             return
         self.phase = "human"
@@ -273,7 +276,7 @@ class SinglePlayerGUI:
         self.win_ends = five_line(self.board, r, c)
         self.redraw()
         if self.win_ends:
-            who = "Tu uzvarēji" if p == HUMAN else f"{self.bot['name']} uzvarēja"
+            who = "Tu uzvarēji" if p == HUMAN else f"{self.bot.name} uzvarēja"
             self.finish(f"{who} — 5 pēc kārtas!")
             return True
         if is_full(self.board):
@@ -291,14 +294,22 @@ class SinglePlayerGUI:
             return "  —  pretiniekam ir atvērtais trijnieks"
         return ""
 
+    def end_bot(self):
+        self.stop.set()
+        if self.player is not None:
+            threading.Thread(target=self.player.close, daemon=True).start()
+            self.player = None
+
     def finish(self, msg):
         self.phase = "over"
+        self.end_bot()
         self.say(msg)
 
     def bot_forfeit(self, reason):
+        self.end_bot()
         self.phase = "over"
         self.say("Tehniskā uzvara tev!")
-        self.info.config(text=f"{self.bot['name']} {reason}")
+        self.info.config(text=f"{self.bot.name} {reason}")
 
     def say(self, text):
         self.status.config(text=text)
@@ -316,6 +327,19 @@ class SinglePlayerGUI:
     def redraw(self):
         cv = self.canvas
         pal = self.pal
+        self.root.configure(bg=pal["app_bg"])
+        self.top.configure(bg=pal["panel"])
+        for widget in self.top.winfo_children():
+            if isinstance(widget, tk.Label):
+                widget.configure(bg=pal["panel"])
+        for widget in self.legend.winfo_children():
+            if isinstance(widget, tk.Label):
+                widget.configure(bg=pal["panel"])
+        self.threat_check.configure(bg=pal["panel"], fg=pal["label"],
+                                    selectcolor=pal["panel"], activebackground=pal["panel"])
+        self.status.configure(bg=pal["panel"], fg=pal["label"])
+        self.info.configure(bg=pal["panel"], fg=pal["label"])
+        self.legend.configure(bg=pal["panel"])
         cv.delete("all")
         cv.config(bg=pal["board"])
         self.four_swatch.config(bg=pal["four_fill"])
