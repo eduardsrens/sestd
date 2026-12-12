@@ -12,11 +12,11 @@ Piezīmēs zem tabulas norādīti arī liekie faili un tas, kas vēl jāizlabo.
 | [Artur](https://github.com/firuzmax) | – | X ¹ | X | X | X |  | X |
 | [Arturs](https://github.com/Arturs28) | X | X | X ⁵ | X ¹⁰ |  |  |  |
 | [Atinava](https://github.com/Atinava) | X | X | – | – |  |  |  |
-| [Elizabete](https://github.com/Elizabeeeth55) | – | – | X | X |  |  |  |
+| [Elizabete](https://github.com/Elizabeeeth55) | X | – | X | X |  |  |  |
 | [Jānis](https://github.com/Janis9012) | X ² | X | X ⁶ | X |  |  |  |
 | [Kitija](https://github.com/kb17182) | – | – | X ⁷ | – |  |  |  |
 | [Marta](https://github.com/medinika33-blip) | X | X | X | X ¹¹ |  |  |  |
-| [Odrija](https://github.com/Odijs123) | – | – | X ⁸ | X |  |  |  |
+| [Odrija](https://github.com/Odijs123) | X ¹² | – | X ⁸ | X |  |  |  |
 | [Oskars](https://github.com/pullaoskars) | X ³ | X | X ⁹ | X |  |  |  |
 | [Vadims](https://github.com/vadimsnesteruks-spec) | X | X | X ⁴ | X |  |  |  |
 
@@ -41,6 +41,8 @@ Piezīmēs zem tabulas norādīti arī liekie faili un tas, kas vēl jāizlabo.
 ¹⁰ Bota apraksts no kopīgā `blackjack/README.md` pārcelts uz `blackjack/arturs_rudzitis/README.md`. Lieks fails: `ar_jack.py` (tukšs).
 
 ¹¹ Viens lēmums dažreiz aizņem līdz 0,4 s, kas ir tuvu 0,5 s robežai.
+
+¹² Simulācijas loģika atdalīta no saskarnes (`life_model.py`), un tai ir testi (`test_life_model.py`); ir arī divu spēlētāju režīms. Faili pārņemti no PR #47 bez `.gitignore` izmaiņas.
 
 Ja tavs darbs ir gatavs, bet tabulā nav atzīmēts, iesūti to ar Pull Request.
 
