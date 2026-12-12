@@ -23,7 +23,11 @@ env/
 # Vēl nerādītie darbi. Lai darbu parādītu, aizkomentē tā rindu ar #,
 # iecommito mapi kopā ar šo failu un papildini README.md.
 #/tic-tac-toe/
-/blackjack/
+!/blackjack/
+/blackjack/*
+!/blackjack/odrija_m/
+!/blackjack/odrija_m/bot.py
+!/blackjack/odrija_m/README.md
 /imdb/
 /signs/
 /snake/
