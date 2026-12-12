@@ -8,20 +8,22 @@ Piezīmēs zem tabulas norādīti arī liekie faili un tas, kas vēl jāizlabo.
 
 | Students | Game of Life | Labirints | Tic-Tac-Toe |
 |---|:---:|:---:|:---:|
-| [Anastasija](https://github.com/anasteti4ka) | X | X | – |
+| [Anastasija](https://github.com/anasteti4ka) | X | X | X |
 | [Artur](https://github.com/firuzmax) | – | X ¹ | X |
 | [Arturs](https://github.com/Arturs28) | X | X | – |
 | [Atinava](https://github.com/Atinava) | X | X | – |
 | [Jānis](https://github.com/Janis9012) | X ² | X | – |
 | [Marta](https://github.com/medinika33-blip) | X | X | – |
 | [Oskars](https://github.com/pullaoskars) | X ³ | X | – |
-| [Vadims](https://github.com/vadimsnesteruks-spec) | X | X | – |
+| [Vadims](https://github.com/vadimsnesteruks-spec) | X | X | X ⁴ |
 
 ¹ Darbs ir `pacman_game.html`. Liekie faili: `maze_15x25_Untitled-1.txt` (kartes kopija bez nosaukuma) un `pacman_game_check.js`.
 
 ² Lieks fails: `hello.py` (cits mēģinājums).
 
 ³ Lieks fails: `game of life` (tukšs, bez paplašinājuma).
+
+⁴ Turnīra programmas idejas (katrs bots atsevišķā procesā, spēle un turnīrs vienā logā, spēļu pārskatīšana) pārņemtas oficiālajā `tic-tac-toe/tournament.py`. Lieks fails: `Tic tac Toe` (tukšs, bez paplašinājuma).
 
 Ja tavs darbs ir gatavs, bet tabulā nav atzīmēts, iesūti to ar Pull Request.
 

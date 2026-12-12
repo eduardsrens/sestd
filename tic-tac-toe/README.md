@@ -9,7 +9,7 @@ obligātās funkcijas, bots tiek izlaists, un konsolē parādās iemesls.
 
 | Fails | Nozīme |
 |---|---|
-| `main.py` | Turnīrs: `python main.py` ar logu, `python main.py --cli` konsolē |
+| `tournament.py` | Logs ar divām cilnēm: botu turnīrs (dalībnieku izvēle, raundi, tabula ar laikiem, spēļu pārskatīšana) un spēle pret botu. `python tournament.py --cli` — turnīrs terminālī, `--raundi N` |
 | `singleplayer.py` | Spēle pret jebkuru turnīra botu: tu esi X un sāc pirmais; iekrāso pretinieka trijniekus un četriniekus |
 | `Test1` | Testa bots „IQ 1”: vājākais; uzvar vai bloķē piecinieku, citādi nejauša rūtiņa blakus akmeņiem |
 | `Test2` | Testa bots „GreedyAI 2”: uzvar vai bloķē piecinieku, citādi labākā rūtiņa pēc savām līnijām (bez pārlases) |
