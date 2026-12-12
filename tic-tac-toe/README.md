@@ -10,6 +10,7 @@ obligātās funkcijas, bots tiek izlaists, un konsolē parādās iemesls.
 | Fails | Nozīme |
 |---|---|
 | `main.py` | Turnīrs: `python main.py` ar logu, `python main.py --cli` konsolē |
+| `tournament.py` | Turnīrs ar Swap2 atklātni (kā citās grupās): `python tournament.py`, `--cli` konsolē. Botam vajag arī `swap2_propose`, `swap2_respond`, `swap2_final_choice`, citādi tas tiek izlaists |
 | `singleplayer.py` | Spēle pret jebkuru turnīra botu: tu esi X un sāc pirmais; iekrāso pretinieka trijniekus un četriniekus |
 | `Test1` | Testa bots „IQ 1”: vājākais; uzvar vai bloķē piecinieku, citādi nejauša rūtiņa blakus akmeņiem |
 | `Test2` | Testa bots „GreedyAI 2”: uzvar vai bloķē piecinieku, citādi labākā rūtiņa pēc savām līnijām (bez pārlases) |
@@ -17,7 +18,7 @@ obligātās funkcijas, bots tiek izlaists, un konsolē parādās iemesls.
 | `Test4` | Testa bots „Peteris v1”: stiprākais (draudu meklēšana, PVS, transpozīciju tabula) |
 
 Testa boti ir sakārtoti pēc spēka: sāc ar `Test1` un mēģini pakāpeniski uzvarēt arvien stiprākus. Testa botos ir arī
-Swap2 funkcijas no citu grupu turnīra. Šeit tās netiek izmantotas, tev pietiek ar `get_move`.
+Swap2 funkcijas no citu grupu turnīra. Tās izmanto tikai `tournament.py`; vērtēšanai un `main.py` pietiek ar `get_move`.
 
 ## Kur to izmanto praksē
 
