@@ -49,18 +49,43 @@ def place_bet(bankroll, history, decks_remaining):
 
     true_count = _running_count(history) / max(float(decks_remaining), 0.25)
 
-    if true_count >= 3:
-        bet = maximum
-    elif bankroll <= 200 and true_count >= 1:
-        bet = maximum
+    # Saglabā žetonus: nevis all-in katrā pozitīvā situācijā,
+    # bet likmju līmenis pieaug proporcionāli True Count.
+    if true_count >= 4:
+        bet = 200
+    elif true_count >= 3:
+        bet = 150
     elif true_count >= 2:
-        bet = min(200, maximum)
+        bet = 100
     elif true_count >= 1:
-        bet = min(80, maximum)
+        bet = 40
     elif true_count >= 0:
-        bet = min(40, maximum)
+        bet = 20
     else:
         bet = 10
+
+    # Ja bankroll ir kritisks, varianti ar likmes atjaunošanu:
+    # nelabvēlīgā situācijā vienmēr minimālo likmi.
+    if bankroll <= 300:
+        if true_count >= 3:
+            bet = min(maximum, 100)
+        elif true_count >= 2:
+            bet = min(maximum, 50)
+        elif true_count >= 1:
+            bet = min(maximum, 30)
+        elif true_count < 0:
+            bet = 10
+
+    # Banka aizsardzība: augstākas likmes drīkst izmantot tikai,
+    # ja ir pietiekami žetoni un tiešā blackjack payout neliek riskēt.
+    if bankroll >= 1000:
+        if true_count >= 4:
+            bet = 200
+        elif true_count >= 3:
+            bet = 180
+        elif true_count >= 2:
+            bet = 120
+
     return max(10, min(maximum, bet))
 
 
