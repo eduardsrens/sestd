@@ -8,14 +8,14 @@ Piezīmēs zem tabulas norādīti arī liekie faili un tas, kas vēl jāizlabo.
 
 | Students | Game of Life | Labirints | Tic-Tac-Toe |
 |---|:---:|:---:|:---:|
-| [Anastasija](https://github.com/anasteti4ka) | X | X | – |
+| [Anastasija](https://github.com/anasteti4ka) | X | X | X |
 | [Artur](https://github.com/firuzmax) | – | X ¹ | X |
 | [Arturs](https://github.com/Arturs28) | X | X | – |
 | [Atinava](https://github.com/Atinava) | X | X | – |
 | [Jānis](https://github.com/Janis9012) | X ² | X | – |
 | [Marta](https://github.com/medinika33-blip) | X | X | – |
 | [Oskars](https://github.com/pullaoskars) | X ³ | X | – |
-| [Vadims](https://github.com/vadimsnesteruks-spec) | X | X | – |
+| [Vadims](https://github.com/vadimsnesteruks-spec) | X | X | X |
 
 ¹ Darbs ir `pacman_game.html`. Liekie faili: `maze_15x25_Untitled-1.txt` (kartes kopija bez nosaukuma) un `pacman_game_check.js`.
 

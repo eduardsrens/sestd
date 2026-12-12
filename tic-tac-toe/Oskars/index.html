@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="lv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eef2ec">
+  <title>Pieci pēc kārtas — Gomoku</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <a class="wordmark" href="#" aria-label="Pieci pēc kārtas sākums">
+        <span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span>GOMOKU <small>15 × 15</small></span>
+      </a>
+      <span class="top-note" id="top-note">Oskara izaicinājums</span>
+    </header>
+
+    <section class="game-layout" aria-label="Gomoku spēle">
+      <div class="board-column">
+        <div class="board-heading">
+          <div>
+            <p class="eyebrow">Pieci pēc kārtas</p>
+            <h1>Gomoku</h1>
+          </div>
+          <button class="new-game" id="new-game" type="button">
+            <span aria-hidden="true">↻</span> Jauna spēle
+          </button>
+        </div>
+        <div class="board-wrap">
+          <div class="board" id="board" role="grid" aria-label="15 reiz 15 spēles laukums"></div>
+        </div>
+        <p class="board-caption">Rindā, kolonnā vai pa diagonāli — saliec piecus.</p>
+      </div>
+
+      <aside class="game-aside">
+        <div class="turn-block" aria-live="polite">
+          <span class="turn-label">SPĒLES STĀVOKLIS</span>
+          <p class="turn-message" id="status">Tavs gājiens</p>
+          <p class="turn-detail" id="detail">Tu spēlē ar X. Oskars sāk ar O.</p>
+        </div>
+
+        <label class="opponent-picker" for="opponent">
+          <span>Pretinieks</span>
+          <select id="opponent">
+            <option value="oskars" data-name="Oskars">Oskars</option>
+            <option value="test1" data-name="IQ 1">Test1 · IQ 1</option>
+            <option value="test2" data-name="GreedyAI 2">Test2 · GreedyAI 2</option>
+            <option value="test3" data-name="Iterative Negamax">Test3 · Iterative Negamax</option>
+            <option value="test4" data-name="Peteris v1">Test4 · Peteris v1</option>
+          </select>
+        </label>
+
+        <div class="players" aria-label="Spēlētāji">
+          <div class="player-row active" id="human-player">
+            <span class="player-stone stone-x" aria-hidden="true">X</span>
+            <span class="player-name">Tu <small>Pirmais spēlētājs</small></span>
+            <span class="player-score" id="human-score">0</span>
+          </div>
+          <div class="player-row" id="bot-player">
+            <span class="player-stone stone-o" aria-hidden="true">O</span>
+            <span class="player-name"><span id="bot-name">Oskars</span> <small>Bots</small></span>
+            <span class="player-score" id="bot-score">0</span>
+          </div>
+        </div>
+
+        <div class="match-stats">
+          <span>Neizšķirti</span>
+          <strong id="draw-score">0</strong>
+        </div>
+
+        <div class="side-footer">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span>VĒLĪGĀ SPĒLE</span>
+          <span class="move-count" id="move-count">0 gājieni</span>
+        </div>
+      </aside>
+    </section>
+  </main>
+</body>
+</html>
