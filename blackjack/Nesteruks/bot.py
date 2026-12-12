@@ -1,111 +1,155 @@
-"""Blackjack tournament bot with card counting and Monte Carlo play."""
-
-from random import Random
-from time import perf_counter
-
+﻿"""Composition-aware blackjack player for the chip tournament."""
 
 BOT_NAME = "Nesteruks"
 
-_DECK = (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 10, 10, 10) * 4
-_DEALER_BLACKJACK = 22
-_SOFT_DOUBLE_MIN = (5, 5, 4, 4, 3, 3)  # Soft 13 through 18 against this upcard or higher, through 6.
-_TRIALS = 1024
-_TIME_BUDGET = 0.15
+_RANK_VALUES = {"A": 1, "T": 10, "J": 10, "Q": 10, "K": 10}
+_FULL_DECK = (4, 4, 4, 4, 4, 4, 4, 4, 4, 16)
+_VALUES = range(1, 11)
+_DEALER_BLACKJACK = 6  # Outcome indices are bust, 17–21, and blackjack.
+_FULL_SHOE_EDGE = -0.00682
+# Change in expected return per unit change in a rank's share of the shoe.
+# Estimated by perturbing each rank around a full shoe in the same play model.
+_EDGE_WEIGHTS = (0.3068, -0.1900, -0.2164, -0.2818, -0.3545,
+                 -0.2292, -0.1268, 0.0138, 0.0998, 0.2446)
 _round_settings = (4, 0)  # Original deck count, extra bets affordable after splitting.
 
 
-def _card_value(card: str) -> int:
+def _card_value(card):
     rank = card[:-1]
-    if rank == "A":
-        return 1
-    if rank in ("T", "J", "Q", "K"):
-        return 10
-    return int(rank)
+    return _RANK_VALUES[rank] if rank in _RANK_VALUES else int(rank)
 
 
-def _total(low: int, has_ace: bool) -> int:
+def _total(low, has_ace):
     return low + 10 if has_ace and low <= 11 else low
 
 
-def _should_hit(low: int, has_ace: bool, dealer: int) -> bool:
-    """Use basic strategy for subsequent hit-or-stand decisions in a trial."""
-    total = _total(low, has_ace)
-    if total != low:
-        return total < 18 or (total == 18 and dealer in (1, 9, 10))
-    if total <= 11:
-        return True
-    if total == 12:
-        return not 4 <= dealer <= 6
-    return total < 17 and (dealer == 1 or dealer >= 7)
+def _remaining_counts(history, decks):
+    seen = bytes(map(_card_value, history))
+    return tuple(
+        max(0, decks * copies - seen.count(value))
+        for value, copies in enumerate(_FULL_DECK, start=1)
+    )
 
 
-def _should_double(low: int, has_ace: bool, dealer: int) -> bool:
-    total = _total(low, has_ace)
-    if total != low:
-        return 13 <= total <= 18 and _SOFT_DOUBLE_MIN[total - 13] <= dealer <= 6
-    if total == 9:
-        return 3 <= dealer <= 6
-    return total in (10, 11) and 2 <= dealer <= 9
+def _weights(counts):
+    # Keep draw probabilities fixed within a decision and refresh them on the next call.
+    total = sum(counts)
+    return tuple((value, count / total) for value, count in zip(_VALUES, counts) if count)
 
 
-def _play(low, has_ace, dealer, cards):
-    while _should_hit(low, has_ace, dealer):
-        card = next(cards)
-        low += card
-        has_ace = has_ace or card == 1
-    return _total(low, has_ace)
-
-
-def _dealer_result(upcard, cards):
-    hole = next(cards)
-    low = upcard + hole
-    has_ace = 1 in (upcard, hole)
-    total = _total(low, has_ace)
-    if total == 21:
-        return _DEALER_BLACKJACK
-    while total < 17:
-        card = next(cards)
-        low += card
-        has_ace = has_ace or card == 1
+def _dealer_outcomes(upcard, draws):
+    """Return probabilities for bust, 17–21, and natural blackjack."""
+    outcomes = [0.0] * 7
+    pending = [[0.0, 0.0] for _ in range(17)]
+    for card, probability in draws:
+        low = upcard + card
+        has_ace = upcard == 1 or card == 1
         total = _total(low, has_ace)
-    return total if total <= 21 else 0
-
-
-def _payout(player, dealer):
-    if player > 21 or dealer == _DEALER_BLACKJACK:
-        return -1
-    return (player > dealer) - (player < dealer)
-
-
-def _split_payout(pair, dealer_upcard, dealer_result, cards, doubles_left):
-    profit = 0
-    # Both split hands receive their opening card before either hand plays.
-    for drawn in (next(cards), next(cards)):
-        low = pair + drawn
-        has_ace = 1 in (pair, drawn)
-        if pair == 1:
-            profit += _payout(_total(low, has_ace), dealer_result)
-        elif doubles_left and _should_double(low, has_ace, dealer_upcard):
-            card = next(cards)
-            profit += 2 * _payout(_total(low + card, has_ace or card == 1), dealer_result)
-            doubles_left -= 1
+        if total == 21:
+            outcomes[_DEALER_BLACKJACK] += probability
+        elif total >= 17:
+            outcomes[total - 16] += probability
         else:
-            profit += _payout(_play(low, has_ace, dealer_upcard, cards), dealer_result)
-    return profit
+            pending[low][has_ace] += probability
+
+    # Every draw increases the sum of card values with all aces counted as 1.
+    for low, weights in enumerate(pending):
+        for has_ace, weight in enumerate(weights):
+            if not weight:
+                continue
+            for card, probability in draws:
+                next_low = low + card
+                next_ace = has_ace or card == 1
+                total = _total(next_low, next_ace)
+                path_weight = weight * probability
+                if total > 21:
+                    outcomes[0] += path_weight
+                elif total >= 17:
+                    outcomes[total - 16] += path_weight
+                else:
+                    pending[next_low][next_ace] += path_weight
+    return outcomes
+
+
+class _PlayValues:
+    def __init__(self, dealer, draws):
+        self.draws = draws
+
+        # A non-natural total below 17 only beats a dealer bust.
+        value = dealer[0] - sum(dealer[1:])
+        self.stand = [value] * 17
+        for probability in dealer[1:6]:
+            self.stand.append(value + probability)
+            value += 2 * probability
+        self.stand.extend([-1.0] * 10)
+        self._hit_values = {}
+
+    def best(self, low, has_ace):
+        total = _total(low, has_ace)
+        stand = self.stand[total]
+        if total >= 21:
+            return stand
+        return max(stand, self.hit(low, has_ace))
+
+    def hit(self, low, has_ace):
+        key = (low, has_ace)
+        if key not in self._hit_values:
+            self._hit_values[key] = sum(
+                probability * self.best(low + card, has_ace or card == 1)
+                for card, probability in self.draws
+            )
+        return self._hit_values[key]
+
+    def double(self, low, has_ace):
+        return 2 * sum(
+            probability * self.stand[_total(low + card, has_ace or card == 1)]
+            for card, probability in self.draws
+        )
+
+    def split(self, pair, doubles_left):
+        stand = self.stand
+        if pair == 1:
+            return 2 * sum(probability * stand[_total(pair + card, True)]
+                           for card, probability in self.draws)
+
+        base_return = 0.0
+        gains = []
+        for card, probability in self.draws:
+            low = pair + card
+            has_ace = card == 1
+            base = self.best(low, has_ace)
+            base_return += probability * base
+            if doubles_left:
+                gain = 0.0
+                if _total(low, has_ace) < 21:
+                    gain = max(0.0, self.double(low, has_ace) - base)
+                gains.append((gain, probability))
+
+        if doubles_left == 1:
+            # One extra bet can go to the more valuable of the two opportunities.
+            accumulated = 0.0
+            extra_return = 0.0
+            for gain, probability in sorted(gains):
+                extra_return += gain * probability * (2 * accumulated + probability)
+                accumulated += probability
+        else:
+            extra_return = 2 * sum(gain * probability for gain, probability in gains)
+        return 2 * base_return + extra_return
 
 
 def place_bet(bankroll: int, history: list[str], decks_remaining: float) -> int:
-    """Size the bet using the Hi-Lo true count and reserve chips for extra bets."""
+    """Risk more in favorable shoes and protect a strong bankroll."""
     global _round_settings
 
     decks = max(1, round(decks_remaining + len(history) / 52))
-    running_count = 0
-    for card in history:
-        value = _card_value(card)
-        running_count += (2 <= value <= 6) - (value in (1, 10))
+    counts = _remaining_counts(history, decks)
+    adjustment = sum(count * weight for count, weight in zip(counts, _EDGE_WEIGHTS))
+    edge = _FULL_SHOE_EDGE + adjustment / max(1, sum(counts))
 
-    true_count = running_count / max(0.25, decks_remaining)
-    target = 20 + 40 * max(0, min(5, int(true_count)))
+    # A small negative edge can justify more variance in a first-place contest.
+    # Reduce exposure once the bankroll is well above the default 1,000 chips.
+    exposure = max(0.15, min(1.0, (1900 - bankroll) / 700))
+    target = 10 + round(exposure * (190 if edge >= -0.004 else 10))
     bet = min(200, max(10, bankroll // 3), target)
     _round_settings = (decks, max(0, bankroll // bet - 2))
     return bet
@@ -114,69 +158,23 @@ def place_bet(bankroll: int, history: list[str], decks_remaining: float) -> int:
 def decide_action(
     hand: list[str], dealer_upcard: str, history: list[str], can_double: bool, can_split: bool
 ) -> str:
-    """Estimate the net return, in original bets, of each available move."""
-    deadline = perf_counter() + _TIME_BUDGET
-    values = tuple(map(_card_value, hand))
-    low = sum(values)
-    has_ace = 1 in values
+    """Compare the chip return of all legal actions using the unseen ranks."""
+    cards = tuple(map(_card_value, hand))
+    low = sum(cards)
+    has_ace = 1 in cards
     total = _total(low, has_ace)
     if total >= 21:
         return "STAND"
 
-    upcard = _card_value(dealer_upcard)
-    fallback = "HIT" if _should_hit(low, has_ace, upcard) else "STAND"
-    decks, split_doubles = _round_settings
-    seen = bytes(map(_card_value, history))
-    shoe = [
-        value
-        for value in range(1, 11)
-        for _ in range(decks * _DECK.count(value) - seen.count(value))
-    ]
-    sample_size = min(32, len(shoe))
-    rng = Random(seen + bytes((upcard, *values)))
+    decks, doubles_after_split = _round_settings
+    counts = _remaining_counts(history, decks)
+    draws = _weights(counts if any(counts) else _FULL_DECK)
+    dealer = _dealer_outcomes(_card_value(dealer_upcard), draws)
+    values = _PlayValues(dealer, draws)
 
-    scores = {"STAND": 0, "HIT": 0}
+    actions = {"STAND": values.stand[total], "HIT": values.hit(low, has_ace)}
     if can_double:
-        scores["DOUBLE"] = 0
+        actions["DOUBLE"] = values.double(low, has_ace)
     if can_split:
-        scores["SPLIT"] = 0
-
-    completed = 0
-    for trial in range(_TRIALS):
-        if trial % 32 == 0 and perf_counter() >= deadline:
-            break
-        try:
-            # Dealer first is an equivalent deal order for an unknown shoe.
-            # Reuse the same dealer and next cards for every candidate move.
-            cards = iter(rng.sample(shoe, sample_size))
-            dealer_result = _dealer_result(upcard, cards)
-            stand = _payout(total, dealer_result)
-            if dealer_result == _DEALER_BLACKJACK:
-                hit = stand
-                double = split = 2 * stand
-            else:
-                first = next(cards)
-                remaining = tuple(cards)
-                next_low = low + first
-                next_ace = has_ace or first == 1
-                hit_total = _play(next_low, next_ace, upcard, iter(remaining))
-                hit = _payout(hit_total, dealer_result)
-                if can_double:
-                    double = 2 * _payout(_total(next_low, next_ace), dealer_result)
-                if can_split:
-                    split = _split_payout(
-                        values[0], upcard, dealer_result, iter((first, *remaining)), split_doubles
-                    )
-        except StopIteration:
-            # A very short shoe can run out before all candidates finish.
-            continue
-
-        scores["STAND"] += stand
-        scores["HIT"] += hit
-        if can_double:
-            scores["DOUBLE"] += double
-        if can_split:
-            scores["SPLIT"] += split
-        completed += 1
-
-    return max(scores, key=scores.__getitem__) if completed >= 64 else fallback
+        actions["SPLIT"] = values.split(cards[0], doubles_after_split)
+    return max(actions, key=actions.__getitem__)
