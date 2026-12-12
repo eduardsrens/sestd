@@ -20,6 +20,12 @@ Uzvar bots ar lielāko žetonu skaitu pēc norādītā partiju skaita.
 Ja bots neatbild 0,5 sekundēs, turnīrs to vairs negaida, ieraksta kļūdu notikumos un
 piemēro minimālo likmi vai `STAND`.
 
+## Arturs Rudzitis bots
+
+`arturs_rudzitis/bot.py` izvēlas darbības ar ierobežota dziļuma dinamisko programmēšanu,
+atjaunojot kāršu sastāvu pēc katra izvilkuma, un nosaka likmi pēc Hi-Lo patiesā skaita.
+Meklēšanas dziļums ierobežots, lai ievērotu 0,5 sekunžu lēmuma limitu.
+
 ## Ātrais turnīrs terminālī
 
 `tournament_cli.py` izspēlē turnīru bez loga un pauzēm pēc tiem pašiem noteikumiem (izmanto `tournament.py`
