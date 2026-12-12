@@ -95,4 +95,3 @@ python tic-tac-toe/singleplayer.py    # spēlē pats pret jebkuru botu
 ```
 
 Testa boti `Test1`–`Test4` ir dažāda spēka pretinieki (sk. [README.md](README.md)).
-python "tic-tac-toe/kb25207 Kitija/gui.py"
