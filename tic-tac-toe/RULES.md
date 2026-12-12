@@ -3,7 +3,7 @@
 ## 1. Uzdevums
 
 Uzraksti botu, kas spēlē 5-rindu Tic-Tac-Toe (Gomoku) uz `15 × 15` laukuma. Boti sacenšas turnīrā savā starpā
-un ar testa botiem, un pret katru botu var uzspēlēt arī pats (`singleplayer.py`).
+un ar testa botiem, un pret katru botu var uzspēlēt arī pats (`tournament.py` vai `singleplayer.py`).
 
 Bots var būt vienkāršs vai gudrs. Ieteicamā secība:
 
@@ -39,6 +39,8 @@ Mapē drīkst būt arī savs grafiskais interfeiss (piemēram, `gui.py`), kas im
 * Importējot moduli, nekas nedrīkst palaisties: viss palaišanas kods zem `if __name__ == "__main__":`.
 * `get_move` nedrīkst mainīt saņemto `board` (ja vajag, strādā ar kopiju).
 * Viens gājiens drīkst aizņemt ne vairāk kā `1.0` sekundi.
+* Turnīrs katru partiju palaiž botu no jauna atsevišķā procesā. Importam ir 10 sekundes, un tās netiek ieskaitītas
+  gājiena laikā. Atmiņa no iepriekšējās partijas nesaglabājas.
 * Tikai Python standarta bibliotēka.
 
 ### Punkti turnīrā
@@ -87,8 +89,8 @@ def get_move(board, player):
 ## 5. Kā palaist
 
 ```
-python tic-tac-toe/main.py            # turnīrs ar logu
-python tic-tac-toe/main.py --cli      # turnīrs terminālī
+python tic-tac-toe/tournament.py         # logs: turnīrs un spēle pret botu
+python tic-tac-toe/tournament.py --cli   # turnīrs terminālī
 python tic-tac-toe/singleplayer.py    # spēlē pats pret jebkuru botu
 ```
 

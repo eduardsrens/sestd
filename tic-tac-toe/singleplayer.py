@@ -12,17 +12,11 @@ Palaišana: python singleplayer.py
 
 import threading
 import tkinter as tk
-from concurrent.futures import TimeoutError
 from tkinter import ttk
 
-from main import (
-    BOARD_SIZE as N,
-    MOVE_TIMEOUT,
-    create_board,
-    is_valid_coord,
-    load_all_bots,
-    run_with_timeout,
-)
+from tournament import BOARD_SIZE as N
+from tournament import BotError, Player, Stopped, check_move, discover
+from tournament import new_board as create_board
 
 EMPTY, HUMAN, BOT = "_", "X", "O"
 DIRECTIONS = ((0, 1), (1, 0), (1, 1), (1, -1))
@@ -50,10 +44,7 @@ PALETTES = {
 # ---------------------------------------------------------------------------
 def load_bot_options() -> dict[str, dict]:
     """Atgriež {etiķete: bots} visiem pieejamajiem botiem."""
-    options = {}
-    for b in load_all_bots():
-        options[f"{b['name']} ({b['id']})"] = b
-    return options
+    return {b.label: b for b in discover()[0]}
 
 
 # ---------------------------------------------------------------------------
@@ -188,6 +179,8 @@ class SinglePlayerGUI:
                  font=("Segoe UI", 9)).pack(side="left")
 
         self.game_id = 0
+        self.player = None         # bota process (tournament.Player) pašreizējai spēlei
+        self.stop = threading.Event()
         self.board = create_board()
         self.phase = "idle"        # idle | human | bot | over
         self.last = None
@@ -203,13 +196,16 @@ class SinglePlayerGUI:
             self.say("Neviens bots nav ielādēts")
             return
         self.bot = self.bot_options[label]
+        self.end_bot()
+        self.stop = threading.Event()
+        self.player = Player(self.bot)   # bots darbojas savā procesā
         self.game_id += 1          # atceļ iepriekšējās spēles bota atbildi
         self.board = create_board()
         self.last = None
         self.win_ends = None
         self.phase = "human"
         self.redraw()
-        self.info.config(text=f"Tu: X    {self.bot['name']}: O")
+        self.info.config(text=f"Tu: X    {self.bot.name}: O")
         self.say("Tavs gājiens (X)")
 
     def on_click(self, event):
@@ -221,7 +217,7 @@ class SinglePlayerGUI:
         if self.make_move(r, c, HUMAN):
             return
         self.phase = "bot"
-        self.say(f"{self.bot['name']} (O) domā...")
+        self.say(f"{self.bot.name} (O) domā...")
         self.start_bot_move()
 
     def start_bot_move(self):
@@ -229,15 +225,16 @@ class SinglePlayerGUI:
         result = {}
         gid = self.game_id
         board = [row[:] for row in self.board]
-        get_move = self.bot["get_move"]
+        player, stop = self.player, self.stop
 
         def worker():
             try:
-                result["move"] = run_with_timeout(get_move, board, BOT)
-            except TimeoutError:
-                result["error"] = f"pārsniedza laiku ({MOVE_TIMEOUT}s)"
-            except Exception as e:
-                result["error"] = f"kļūda kodā: {e}"
+                result["move"], _ = player.move(board, BOT, stop)
+                check_move(board, result["move"])
+            except Stopped:
+                pass
+            except BotError as e:
+                result["error"] = str(e)
 
         thread = threading.Thread(target=worker, daemon=True)
         thread.start()
@@ -252,15 +249,9 @@ class SinglePlayerGUI:
         if "error" in result:
             self.bot_forfeit(result["error"])
             return
-        move = result.get("move")
-        try:
-            r, c = move
-        except Exception:
-            self.bot_forfeit(f"nederīgs gājiena formāts: {move!r}")
+        if "move" not in result:
             return
-        if not is_valid_coord(r, c) or self.board[r][c] != EMPTY:
-            self.bot_forfeit(f"nelegāls gājiens: {move!r}")
-            return
+        r, c = result["move"]
         if self.make_move(r, c, BOT):
             return
         self.phase = "human"
@@ -273,7 +264,7 @@ class SinglePlayerGUI:
         self.win_ends = five_line(self.board, r, c)
         self.redraw()
         if self.win_ends:
-            who = "Tu uzvarēji" if p == HUMAN else f"{self.bot['name']} uzvarēja"
+            who = "Tu uzvarēji" if p == HUMAN else f"{self.bot.name} uzvarēja"
             self.finish(f"{who} — 5 pēc kārtas!")
             return True
         if is_full(self.board):
@@ -291,14 +282,22 @@ class SinglePlayerGUI:
             return "  —  pretiniekam ir atvērtais trijnieks"
         return ""
 
+    def end_bot(self):
+        self.stop.set()
+        if self.player is not None:
+            threading.Thread(target=self.player.close, daemon=True).start()
+            self.player = None
+
     def finish(self, msg):
         self.phase = "over"
+        self.end_bot()
         self.say(msg)
 
     def bot_forfeit(self, reason):
+        self.end_bot()
         self.phase = "over"
         self.say("Tehniskā uzvara tev!")
-        self.info.config(text=f"{self.bot['name']} {reason}")
+        self.info.config(text=f"{self.bot.name} {reason}")
 
     def say(self, text):
         self.status.config(text=text)
