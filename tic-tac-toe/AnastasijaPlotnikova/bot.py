@@ -104,49 +104,47 @@ def move_score(board, row, col, player):
 def evaluate(board, player):
     other = opponent(player)
     score = 0
-    weights = (0, 8, 80, 700, 10000, WIN_SCORE)
+    line_values = (0, 30, 300, 6000, 100000, WIN_SCORE)
 
-    for r in range(SIZE):
-        for c in range(SIZE):
-            for dr, dc in DIRECTIONS:
-                end_r = r + 4 * dr
-                end_c = c + 4 * dc
-                if not (0 <= end_r < SIZE and 0 <= end_c < SIZE):
+    for symbol, sign in ((player, 1), (other, -1)):
+        for r in range(SIZE):
+            for c in range(SIZE):
+                if board[r][c] != symbol:
                     continue
+                for dr, dc in DIRECTIONS:
+                    previous_r = r - dr
+                    previous_c = c - dc
+                    if (0 <= previous_r < SIZE and 0 <= previous_c < SIZE
+                            and board[previous_r][previous_c] == symbol):
+                        continue
 
-                segment = [board[r + i * dr][c + i * dc] for i in range(5)]
-                if other in segment:
-                    own_count = segment.count(player)
-                    if own_count:
-                        score += weights[own_count] if segment.count(other) == 0 else 0
-                    continue
-                if EMPTY not in segment:
-                    continue
-                own_count = segment.count(player)
-                if own_count:
-                    score += weights[own_count]
+                    count = 0
+                    open_ends = 0
+                    rr, cc = r, c
+                    while 0 <= rr < SIZE and 0 <= cc < SIZE and board[rr][cc] == symbol:
+                        count += 1
+                        rr += dr
+                        cc += dc
+                    if rr >= 0 and rr < SIZE and cc >= 0 and cc < SIZE and board[rr][cc] == EMPTY:
+                        open_ends += 1
 
-                own_count = 0
-                enemy_count = 0
-                if segment.count(other) == 0:
-                    own_count = segment.count(player)
-                else:
-                    continue
+                    rr, cc = r - dr, c - dc
+                    if rr >= 0 and rr < SIZE and cc >= 0 and cc < SIZE and board[rr][cc] == EMPTY:
+                        open_ends += 1
 
-    # Atdalīts pretinieka novērtējums, lai pozīcija būtu absolūta no aktīvā spēlētāja skatpunkta.
-    for r in range(SIZE):
-        for c in range(SIZE):
-            for dr, dc in DIRECTIONS:
-                end_r = r + 4 * dr
-                end_c = c + 4 * dc
-                if not (0 <= end_r < SIZE and 0 <= end_c < SIZE):
-                    continue
-                segment = [board[r + i * dr][c + i * dc] for i in range(5)]
-                if player in segment:
-                    continue
-                enemy_count = segment.count(other)
-                if enemy_count:
-                    score -= weights[enemy_count]
+                    if count >= 5:
+                        value = WIN_SCORE
+                    elif open_ends == 0:
+                        value = 0
+                    elif count == 4:
+                        value = 100000 if open_ends == 2 else 7000
+                    elif count == 3:
+                        value = 6000 if open_ends == 2 else 600
+                    elif count == 2:
+                        value = 300 if open_ends == 2 else 30
+                    else:
+                        value = 8
+                    score += sign * value
     return score
 
 
@@ -181,9 +179,16 @@ def negamax(board, player, depth, alpha, beta, deadline, tt, board_hash):
         raise TimeoutError
 
     key = (board_hash, player, depth)
+    alpha_start = alpha
     cached = tt.get(key)
     if cached is not None:
-        return cached
+        cached_value, cached_flag = cached
+        if cached_flag == "exact":
+            return cached_value
+        if cached_flag == "lower" and cached_value >= beta:
+            return cached_value
+        if cached_flag == "upper" and cached_value <= alpha:
+            return cached_value
 
     moves = candidates(board)
     if not moves:
@@ -236,7 +241,6 @@ def negamax(board, player, depth, alpha, beta, deadline, tt, board_hash):
                         board, other, depth - 1, -alpha - 1, -alpha,
                         deadline, tt, child_hash
                     )
-                    value = -value
                     if alpha < value < beta:
                         value = -negamax(
                             board, other, depth - 1, -beta, -alpha,
@@ -252,7 +256,12 @@ def negamax(board, player, depth, alpha, beta, deadline, tt, board_hash):
         if alpha >= beta:
             break
         first = False
-    tt[key] = best
+    if best <= alpha_start:
+        tt[key] = (best, "upper")
+    elif best >= beta:
+        tt[key] = (best, "lower")
+    else:
+        tt[key] = (best, "exact")
     return best
 
 
