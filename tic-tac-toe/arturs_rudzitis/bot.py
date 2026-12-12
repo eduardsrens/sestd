@@ -11,5 +11,5 @@ if _spec is None or _spec.loader is None:
 _implementation = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_implementation)
 
-BOT_NAME = _implementation.BOT_NAME
+BOT_NAME = "Arturs Rudzitis"
 get_move = _implementation.get_move
