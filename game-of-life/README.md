@@ -8,9 +8,11 @@ Uzdevums un prasības: [RULES.md](RULES.md).
 | [arturs_28](arturs_28/) | `life-arturs.py` |
 | [Atinava](Atinava/) | `life.py` |
 | [eduards](eduards/) | `game-of-life.py` |
+| [Elizabete](Elizabete/) | `game_of_life.py` |
 | [janis](janis/) | `life-janis.py` |
 | [Marta](Marta/) | `game of life.py` |
 | [Nesteruks](Nesteruks/) | `Way of life.py` |
+| [odrija_m](odrija_m/) | `game_of_life.py` |
 | [Oskars](Oskars/) | `game_of_life.py`, `index.html` |
 
 ## Kur to izmanto praksē
