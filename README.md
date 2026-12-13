@@ -29,3 +29,4 @@ Ja tavs darbs ir gatavs, bet tabulā nav atzīmēts, iesūti to ar Pull Request.
 
 - **Game of Life** — Konveja šūnu simulācija ar grafisko saskarni un paša izdomātiem papildinājumiem. [Noteikumi](game-of-life/RULES.md) · [Apraksts](game-of-life/README.md)
 - **Labirints** — programma, kas nolasa labirintu no teksta faila, atrod un parāda ceļu no sākuma līdz mērķim. [Noteikumi](maze/RULES.md) · [Apraksts](maze/README.md)
+- **Ceļa zīmju atpazīšana** — konvolūcijas neironu tīkls (CNN), kas attēlā atpazīst vienu no 43 Vācijas ceļa zīmju klasēm (GTSRB). [Noteikumi](signs/RULES.md) · [Apraksts](signs/README.md)

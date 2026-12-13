@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="lv"><head><meta charset="utf-8"><title>Ceļa zīmju atpazīšana (GTSRB) — atskaite</title>
+<meta name="viewport" content="width=device-width, initial-scale=1"><style>body{font-family:'Segoe UI',Helvetica,Arial,sans-serif;color:#191919;background:#fff;max-width:1120px;
+margin:24px auto;padding:0 20px;line-height:1.5}h1{font-size:26px;margin-bottom:4px}h2{font-size:19px;margin-top:32px}
+figure{margin:28px 0;padding:16px;border:1px solid #e6e6e6;border-radius:8px}figcaption{font-weight:600;margin-bottom:8px}
+img{max-width:100%;height:auto}.concl{color:#333;margin:10px 0 4px}table{border-collapse:collapse;font-size:14px;margin:8px 0}
+th,td{border-bottom:1px solid #e6e6e6;padding:4px 10px;text-align:left}td.n,th.n{text-align:right}
+.muted{color:#666}.kpi{display:flex;gap:16px;flex-wrap:wrap}.kpi div{border:1px solid #e6e6e6;border-radius:8px;
+padding:10px 18px}.kpi b{display:block;font-size:24px}ol.toc{columns:2}</style></head><body>
+<h1>Ceļa zīmju atpazīšana (GTSRB) — atskaite</h1>
+<p class="muted">Artur Litvinov · izveidots ar <code>evaluate.py</code> no <code>model.pt</code> un
+<code>report/training.json</code> · seed = 42 · 31379 treniņa, 7830 validācijas (dalīts pa sērijām),
+12630 testa attēli</p>
+
+<div class="kpi"><div>Testa precizitāte<b>98,06 %</b></div><div>Macro F1<b>0,9658</b></div>
+<div>Kļūdas<b>245 no 12630</b></div><div>Modelis<b>E6</b></div></div>
+
+<h2>Saturs</h2>
+<ol class="toc"><li><a href="#klases">1. Attēlu skaits katrā klasē</a></li><li><a href="#piemeri">2. Trīs attēli no katras klases (dažādas sērijas)</a></li><li><a href="#sagatavosana">3. Sagatavošana: Roi izgriezums, 32×32 un augmentācija</a></li><li><a href="#liknes">4. Treniņa līknes: bāzes modelis E1 un izvēlētais E6</a></li><li><a href="#eksperimenti">5. Eksperimentu salīdzinājums validācijas kopā</a></li><li><a href="#rezgis">6. Zīmju minēšanas režģis: 16 grūti testa attēli</a></li><li><a href="#matrica">7. Kļūdu matrica (43×43)</a></li><li><a href="#f1">8. F1 katrā klasē</a></li><li><a href="#filtri">9. Filtru redze: pirmā Conv2D slāņa feature maps STOP zīmei</a></li><li><a href="#kludas">10. Trīs pārliecinātākās kļūdas</a></li></ol>
+
+<h2>1. Izpēte</h2>
+<p>Klases nav līdzsvarotas: treniņa daļā ir no 210 (20 km/h (0)) līdz
+2250 (50 km/h (2)) attēliem, skat. <a href="#klases">1. att.</a>. Attēli ir dažāda
+izmēra, apgaismojuma un asuma, skat. <a href="#piemeri">2. att.</a>.</p>
+<figure id="klases"><figcaption>1. attēls. Attēlu skaits katrā klasē</figcaption><img src="01_klases.png" alt="Attēlu skaits katrā klasē"><p class="concl"><b>Secinājums.</b> Lielākā klase ir ~11 reizes lielāka par mazāko; testa kopai ir tāds pats sadalījums, tāpēc ar accuracy vien nepietiek — vājas mazās klases tikpat kā neietekmē kopējo precizitāti, tāpēc ziņoju arī macro F1.</p></figure>
+<figure id="piemeri"><figcaption>2. attēls. Trīs attēli no katras klases (dažādas sērijas)</figcaption><img src="02_piemeri.png" alt="Trīs attēli no katras klases (dažādas sērijas)"><p class="concl"><b>Secinājums.</b> Viena klase izskatās ļoti dažādi (tumši, pārgaismoti, izplūduši kadri), bet dažas klases savstarpēji atšķiras tikai ar mazu simbolu vai ciparu (piemēram, ātruma ierobežojumi).</p></figure>
+
+<h2>2. Sagatavošana</h2>
+<p>Zīmi izgriež pēc <code>Roi</code> rāmīša, samazina līdz 32×32
+un normalizē ar treniņa kopas vidējo un standartnovirzi katrā krāsu kanālā. Augmentācija (tikai treniņā) ir
+nejauša pagriešana ±12°, mērogs ±10 %, nobīde ±10 %, slīpums, spilgtums un kontrasts. Spoguļošana netiek lietota,
+jo tā mainītu zīmes nozīmi („pa labi” kļūtu par „pa kreisi”). Skat. <a href="#sagatavosana">3. att.</a>.</p>
+<figure id="sagatavosana"><figcaption>3. attēls. Sagatavošana: Roi izgriezums, 32×32 un augmentācija</figcaption><img src="03_sagatavosana.png" alt="Sagatavošana: Roi izgriezums, 32×32 un augmentācija"><p class="concl"><b>Secinājums.</b> Roi izgriezums noņem fonu, un zīme aizpilda visu 32×32 attēlu. Augmentācija rada jaunus, ticamus kadrus (cits leņķis, attālums, apgaismojums), nemainot zīmes nozīmi.</p></figure>
+
+<h2>3. Treniņš un eksperimenti</h2>
+<p>Katrs eksperiments pievieno vienu izmaiņu iepriekšējam; katrs trenēts 15 epohas ar Adam (lr = 0,001,
+partija 128). Modeli un epohu izvēlas tikai pēc validācijas precizitātes; testa kopa eksperimentos netiek lietota.
+Līknes skat. <a href="#liknes">4. att.</a>, salīdzinājumu <a href="#eksperimenti">5. att.</a>.</p>
+<table><thead><tr><th></th><th>Eksperiments</th><th class=n>Parametri</th><th class=n>Labākā epoha</th>
+<th class=n>Pārmācīšanās no</th><th class=n>Val. precizitāte</th></tr></thead><tbody><tr><td>E1</td><td>Bāzes CNN: 2 Conv2D (32, 64), 32×32</td><td class=n>549 355</td><td class=n>15</td><td class=n>8</td><td class=n>93,55 %</td></tr><tr><td>E2</td><td>+ Roi izgriešana (zīme bez fona)</td><td class=n>549 355</td><td class=n>15</td><td class=n>—</td><td class=n>95,86 %</td></tr><tr><td>E3</td><td>+ BatchNorm</td><td class=n>549 547</td><td class=n>15</td><td class=n>—</td><td class=n>96,28 %</td></tr><tr><td>E4</td><td>+ Dropout (0,2 pēc konvolūcijām, 0,4 pirms izejas)</td><td class=n>549 547</td><td class=n>13</td><td class=n>13</td><td class=n>96,90 %</td></tr><tr><td>E5</td><td>+ augmentācija (pagrieziens, mērogs, nobīde, slīpums, spilgtums; bez spoguļošanas)</td><td class=n>549 547</td><td class=n>15</td><td class=n>—</td><td class=n>97,13 %</td></tr><tr><td>E6</td><td>+ dziļāks tīkls: 3 Conv2D slāņi (32, 64, 128) <b>← izvēlēts</b></td><td class=n>361 515</td><td class=n>13</td><td class=n>—</td><td class=n>98,42 %</td></tr><tr><td>E7</td><td>+ klašu svari zaudējumu funkcijā</td><td class=n>361 515</td><td class=n>15</td><td class=n>—</td><td class=n>97,92 %</td></tr></tbody></table>
+<figure id="liknes"><figcaption>4. attēls. Treniņa līknes: bāzes modelis E1 un izvēlētais E6</figcaption><img src="04_trenina_liknes.png" alt="Treniņa līknes: bāzes modelis E1 un izvēlētais E6"><p class="concl"><b>Secinājums.</b> Bāzes modelim validācijas loss ir zemākais 8. epohā, pēc tam aug, kamēr treniņa loss turpina krist — tur sākas pārmācīšanās. E6 (Dropout, BatchNorm, augmentācija) validācijas loss neaug līdz pat 15. epohai, un labāko epohu (13.) izvēlas pēc validācijas precizitātes.</p></figure>
+<figure id="eksperimenti"><figcaption>5. attēls. Eksperimentu salīdzinājums validācijas kopā</figcaption><img src="05_eksperimenti.png" alt="Eksperimentu salīdzinājums validācijas kopā"><p class="concl"><b>Secinājums.</b> No 93,55 % (bāzes) līdz 98,42 % (E6), t. i., +4,87 procentpunkti. Lielākos lēcienus deva izmaiņas, kas palīdz vispārināt uz jaunām sērijām (skat. tabulu).</p></figure>
+
+<h2>4. Gala vērtējums testa kopā</h2>
+<p>Izvēlētais modelis E6 testa kopā: <b>accuracy 98,06 %</b>,
+<b>macro F1 0,9658</b> (validācijā 98,42 %).
+Mērķis ≥ 95 % ir sasniegts. Piemēri skat. <a href="#rezgis">6. att.</a>,
+kļūdu matrica <a href="#matrica">7. att.</a>, F1 katrā klasē <a href="#f1">8. att.</a>.</p>
+<figure id="rezgis"><figcaption>6. attēls. Zīmju minēšanas režģis: 16 grūti testa attēli</figcaption><img src="06_minesanas_rezgis.png" alt="Zīmju minēšanas režģis: 16 grūti testa attēli"><p class="concl"><b>Secinājums.</b> No 16 apzināti grūtiem attēliem (tumši, izplūduši, slīpi, mazi) pareizi atpazīti 16; tumšajiem 4 no 4. Pareizos minējumus modelis parasti izdara ar pārliecību virs 90 %.</p></figure>
+<figure id="matrica"><figcaption>7. attēls. Kļūdu matrica (43×43)</figcaption><img src="07_kludu_matrica.png" alt="Kļūdu matrica (43×43)"><p class="concl"><b>Secinājums.</b> Gandrīz viss ir uz diagonāles. Biežāk jauktās dvīņu zīmes: Apdzīt aizliegts ↔ Apdzīšanas aizlieguma beigas (23), 80 km/h ↔ 120 km/h (21), Citas briesmas ↔ Gājēji (17). Pāris 30 km/h ↔ Gājēji (30) nav vizuāli līdzīgs: tās ir dažu fizisku zīmju sērijas testa kopā, kuras modelis nav iemācījies vispārināt.</p></figure>
+<p>Biežāk jauktās „dvīņu zīmes” (abos virzienos kopā):</p>
+<table><thead><tr><th>Zīme A</th><th>Zīme B</th><th class=n>Kļūdas</th></tr></thead><tbody><tr><td>30 km/h (1)</td><td>Gājēji (27)</td><td class=n>30</td></tr><tr><td>Apdzīt aizliegts (9)</td><td>Apdzīšanas aizlieguma beigas (41)</td><td class=n>23</td></tr><tr><td>80 km/h (5)</td><td>120 km/h (8)</td><td class=n>21</td></tr><tr><td>Citas briesmas (18)</td><td>Gājēji (27)</td><td class=n>17</td></tr><tr><td>60 km/h (3)</td><td>80 km/h (5)</td><td class=n>11</td></tr><tr><td>50 km/h (2)</td><td>80 km/h (5)</td><td class=n>10</td></tr></tbody></table>
+<figure id="f1"><figcaption>8. attēls. F1 katrā klasē</figcaption><img src="08_f1_pa_klasem.png" alt="F1 katrā klasē"><p class="concl"><b>Secinājums.</b> Vājākās klases: Gājēji (0,550), Apdzīšanas aizlieguma beigas (0,750), Bīstams pagrieziens pa kreisi (0,911). Macro F1 (0,9658) ir zemāks par accuracy (0,9806), jo katrai klasei ir vienāds svars neatkarīgi no tās lieluma.</p></figure>
+
+<h2>5. Filtru redze</h2>
+<p>Pirmais konvolūcijas slānis ar 3×3 filtriem pārvērš attēlu daudzos „pazīmju attēlos”. Daži filtri
+(skat. <a href="#filtri">9. att.</a>):</p><ul><li>filtrs 28: vertikālas malas</li><li>filtrs 26: gaiši laukumi (balts fons, burti), horizontālas malas</li><li>filtrs 16: vertikālas malas</li><li>filtrs 17: horizontālas malas</li><li>filtrs 22: gaiši laukumi (balts fons, burti), horizontālas malas</li><li>filtrs 11: vertikālas malas</li><li>filtrs 20: punkti / plānas līnijas</li><li>filtrs 14: vertikālas malas</li></ul>
+<figure id="filtri"><figcaption>9. attēls. Filtru redze: pirmā Conv2D slāņa feature maps STOP zīmei</figcaption><img src="09_filtru_redze.png" alt="Filtru redze: pirmā Conv2D slāņa feature maps STOP zīmei"><p class="concl"><b>Secinājums.</b> Pirmā slāņa filtri ir vienkārši krāsu un malu detektori: filtrs 28 — vertikālas malas; filtrs 26 — gaiši laukumi (balts fons, burti), horizontālas malas; filtrs 16 — vertikālas malas. Sarežģītākas formas (burti, cipari) veidojas dziļākos slāņos, kombinējot šīs vienkāršās pazīmes.</p></figure>
+
+<h2>6. Kļūdu analīze</h2>
+<p>3 testa attēli, kuros modelis kļūdījās ar vislielāko pārliecību (skat. <a href="#kludas">10. att.</a>):</p><ol><li><b>#2054: Citas briesmas → Luksofors</b> (100,0 % pārliecība). abas ir brīdinājuma zīmes ar tādu pašu formu un krāsu (sarkans trijstūris) — atšķiras tikai mazs simbols vidū; oriģināls ir tikai 30×30 px; pareizajai klasei modelis deva tikai 0,00 %.</li><li><b>#2076: Pa labi → Taisni vai pa labi</b> (99,9 % pārliecība). abas ir rīkojuma zīmes ar tādu pašu formu un krāsu (zils aplis ar bultu) — atšķiras tikai mazs simbols vidū; oriģināls ir tikai 34×32 px; pareizajai klasei modelis deva tikai 0,00 %.</li><li><b>#2494: 50 km/h → 30 km/h</b> (99,9 % pārliecība). abas ir ātruma ierobežojuma zīmes ar tādu pašu sarkanu apli — atšķiras tikai cipars, kas 32×32 px attēlā aizņem dažus pikseļus; attēls ir ļoti tumšs (vidējais spilgtums 47 no 255); pareizajai klasei modelis deva tikai 0,10 %.</li></ol>
+<figure id="kludas"><figcaption>10. attēls. Trīs pārliecinātākās kļūdas</figcaption><img src="10_parliecinatakas_kludas.png" alt="Trīs pārliecinātākās kļūdas"><p class="concl"><b>Secinājums.</b> Pārliecinātās kļūdas parasti rodas sliktos kadros (tumšs, izplūdis, mazs) vai starp līdzīgām zīmēm; modelis nezina, ka attēls ir slikts, tāpēc softmax pārliecība var būt augsta arī kļūdai.</p></figure>
+</body></html>

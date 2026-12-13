@@ -1,0 +1,178 @@
+{
+ "model": "E6",
+ "val_acc": 0.9841634738186462,
+ "accuracy": 0.9806017418844022,
+ "macro_f1": 0.9658172640876648,
+ "errors": 245,
+ "per_class_f1": {
+  "20 km/h": 1.0,
+  "30 km/h": 0.9697,
+  "50 km/h": 0.9894,
+  "60 km/h": 0.9832,
+  "70 km/h": 0.9939,
+  "80 km/h": 0.957,
+  "80 km/h beigas": 1.0,
+  "100 km/h": 0.9822,
+  "120 km/h": 0.9705,
+  "Apdzīt aizliegts": 0.9725,
+  "Apdzīt aizliegts kravas auto": 0.9954,
+  "Krustojums ar mazāk svarīgu ceļu": 0.9767,
+  "Galvenais ceļš": 0.9883,
+  "Dodiet ceļu": 0.9979,
+  "STOP": 1.0,
+  "Braukt aizliegts": 0.9813,
+  "Kravas auto aizliegts": 0.9967,
+  "Iebraukt aizliegts": 0.9986,
+  "Citas briesmas": 0.9669,
+  "Bīstams pagrieziens pa kreisi": 0.9107,
+  "Bīstams pagrieziens pa labi": 0.9783,
+  "Bīstami pagriezieni": 0.948,
+  "Nelīdzens ceļš": 0.9832,
+  "Slidens ceļš": 0.9434,
+  "Ceļš sašaurinās no labās": 0.9831,
+  "Ceļa darbi": 0.9865,
+  "Luksofors": 0.9836,
+  "Gājēji": 0.5505,
+  "Bērni": 0.9933,
+  "Velosipēdisti": 1.0,
+  "Sniegs / apledojums": 0.9329,
+  "Savvaļas dzīvnieki": 0.9871,
+  "Visu ierobežojumu beigas": 1.0,
+  "Pa labi": 0.9904,
+  "Pa kreisi": 1.0,
+  "Taisni": 0.9974,
+  "Taisni vai pa labi": 0.9614,
+  "Taisni vai pa kreisi": 0.9917,
+  "Apbraukt pa labi": 0.9942,
+  "Apbraukt pa kreisi": 0.9773,
+  "Apļveida kustība": 0.967,
+  "Apdzīšanas aizlieguma beigas": 0.75,
+  "Apdzīšanas aizlieguma beigas kravas auto": 1.0
+ },
+ "twins": [
+  {
+   "a": "30 km/h",
+   "b": "Gājēji",
+   "errors": 30
+  },
+  {
+   "a": "Apdzīt aizliegts",
+   "b": "Apdzīšanas aizlieguma beigas",
+   "errors": 23
+  },
+  {
+   "a": "80 km/h",
+   "b": "120 km/h",
+   "errors": 21
+  },
+  {
+   "a": "Citas briesmas",
+   "b": "Gājēji",
+   "errors": 17
+  },
+  {
+   "a": "60 km/h",
+   "b": "80 km/h",
+   "errors": 11
+  },
+  {
+   "a": "50 km/h",
+   "b": "80 km/h",
+   "errors": 10
+  }
+ ],
+ "top_errors": [
+  {
+   "index": 2054,
+   "true": 18,
+   "pred": 26,
+   "confidence": 1.0,
+   "p_true": 1.4064052145101869e-09,
+   "path": "Test/02054.png",
+   "explanation": "abas ir brīdinājuma zīmes ar tādu pašu formu un krāsu (sarkans trijstūris) — atšķiras tikai mazs simbols vidū; oriģināls ir tikai 30×30 px; pareizajai klasei modelis deva tikai 0,00 %.",
+   "brightness": 127.900390625,
+   "width": 30,
+   "height": 30,
+   "sharpness_rank": 0.7149643705463183,
+   "slant": 0.0
+  },
+  {
+   "index": 2076,
+   "true": 33,
+   "pred": 36,
+   "confidence": 0.999322772026062,
+   "p_true": 1.2821837458432128e-07,
+   "path": "Test/02076.png",
+   "explanation": "abas ir rīkojuma zīmes ar tādu pašu formu un krāsu (zils aplis ar bultu) — atšķiras tikai mazs simbols vidū; oriģināls ir tikai 34×32 px; pareizajai klasei modelis deva tikai 0,00 %.",
+   "brightness": 150.50326538085938,
+   "width": 34,
+   "height": 32,
+   "sharpness_rank": 0.5277117973079969,
+   "slant": 0.04652001563489291
+  },
+  {
+   "index": 2494,
+   "true": 2,
+   "pred": 1,
+   "confidence": 0.9989432692527771,
+   "p_true": 0.0009666805854067206,
+   "path": "Test/02494.png",
+   "explanation": "abas ir ātruma ierobežojuma zīmes ar tādu pašu sarkanu apli — atšķiras tikai cipars, kas 32×32 px attēlā aizņem dažus pikseļus; attēls ir ļoti tumšs (vidējais spilgtums 47 no 255); pareizajai klasei modelis deva tikai 0,10 %.",
+   "brightness": 46.5390625,
+   "width": 42,
+   "height": 48,
+   "sharpness_rank": 0.23642121931908155,
+   "slant": 0.17693070815907821
+  }
+ ],
+ "filters": [
+  {
+   "filter": 28,
+   "description": "vertikālas malas",
+   "corr_red": -0.31264208131043686,
+   "corr_white": 0.32580347464589576
+  },
+  {
+   "filter": 26,
+   "description": "gaiši laukumi (balts fons, burti), horizontālas malas",
+   "corr_red": -0.3522907420934922,
+   "corr_white": 0.42187162147555574
+  },
+  {
+   "filter": 16,
+   "description": "vertikālas malas",
+   "corr_red": -0.21034870492119498,
+   "corr_white": 0.24668746307180472
+  },
+  {
+   "filter": 17,
+   "description": "horizontālas malas",
+   "corr_red": -0.2945327199655172,
+   "corr_white": 0.30069083976353805
+  },
+  {
+   "filter": 22,
+   "description": "gaiši laukumi (balts fons, burti), horizontālas malas",
+   "corr_red": -0.4209624068768894,
+   "corr_white": 0.5552799418208744
+  },
+  {
+   "filter": 11,
+   "description": "vertikālas malas",
+   "corr_red": -0.3742172996488355,
+   "corr_white": 0.3916155479965264
+  },
+  {
+   "filter": 20,
+   "description": "punkti / plānas līnijas",
+   "corr_red": -0.13023644597951603,
+   "corr_white": 0.2700012811439983
+  },
+  {
+   "filter": 14,
+   "description": "vertikālas malas",
+   "corr_red": -0.18618578707617828,
+   "corr_white": 0.19228471712964573
+  }
+ ]
+}
