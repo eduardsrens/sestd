@@ -664,7 +664,7 @@ class Studio(QMainWindow):
             ("2. Ask one question", "On Try a review, write what you thought of a movie. Each selected model guesses whether you liked it. A confidence number shows how strongly it leans that way; it can still be wrong."),
             ("3. Give everyone the same exam", "On Compare models, choose the original IMDB test reviews or your own file with the right answers. Every selected model gets the same reviews. Accuracy means how many answers it got right."),
             ("4. Keep a notebook", "Finished tests appear in Saved results. Select a model in the comparison table to inspect where it got confused and its most confident wrong answers."),
-            ("Saved models stay safe", "The tester reads model files and uses matching library versions when available. It does not teach, retrain or overwrite them. Outputs are saved only in imdb/Nesteruks tester."),
+            ("Saved models stay safe", "The tester reads model files and uses matching library versions when available. It does not teach, retrain or overwrite them. Outputs are saved only in imdb/Nesteruks/tester."),
             ("What a score cannot tell us", "A model might have seen some test reviews before. Small score differences can be chance, and different datasets are different exams. A high score is not a promise that every future answer will be right.")]:
             card, box = panel()
             box.addWidget(text(title, "Heading"))

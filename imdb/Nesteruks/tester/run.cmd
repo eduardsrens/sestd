@@ -11,8 +11,8 @@ if "%~1"=="" if exist "%~dp0.venv\Scripts\pythonw.exe" (
 )
 if exist "%~dp0.venv\Scripts\python.exe" (
     "%~dp0.venv\Scripts\python.exe" -B "%~dp0tester.py" %*
-) else if exist "%~dp0..\Nesteruks\.venv\Scripts\python.exe" (
-    "%~dp0..\Nesteruks\.venv\Scripts\python.exe" -B "%~dp0tester.py" %*
+) else if exist "%~dp0..\.venv\Scripts\python.exe" (
+    "%~dp0..\.venv\Scripts\python.exe" -B "%~dp0tester.py" %*
 ) else (
     python -B "%~dp0tester.py" %*
 )

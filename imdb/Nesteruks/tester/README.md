@@ -1,6 +1,6 @@
 # Model Studio · Nesteruks tester
 
-A native Python desktop app with a clean, Apple-inspired interface. It finds saved sentiment models under `imdb`, gives them the same reviews, and compares their answers. It does not train models or change any other folder. All requests, caches and results are written inside **`imdb/Nesteruks tester`**. The original terminal commands are also available.
+A native Python desktop app with a clean, Apple-inspired interface. It finds saved sentiment models under `imdb`, gives them the same reviews, and compares their answers. It does not train models or change any other folder. All requests, caches and results are written inside **`imdb/Nesteruks/tester`**. The original terminal commands are also available.
 
 ## Start
 
@@ -9,7 +9,7 @@ A native Python desktop app with a clean, Apple-inspired interface. It finds sav
 In PowerShell, from the repository root:
 
 ```powershell
-cd "imdb/Nesteruks tester"
+cd "imdb/Nesteruks/tester"
 .\run.cmd
 ```
 

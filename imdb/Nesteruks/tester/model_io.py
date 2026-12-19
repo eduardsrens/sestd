@@ -10,7 +10,7 @@ import re
 import sys
 
 HERE = Path(__file__).resolve().parent
-IMDB = HERE.parent
+IMDB = HERE.parent.parent
 EXTENSIONS = {".joblib", ".pkl", ".pickle"}
 SKIP = {".git", ".venv", ".runtime", ".cache", "__pycache__", "node_modules", "venv", "env"}
 VECTORIZER_NAMES = {"vectorizer", "tfidf", "tfidf_vectorizer", "count_vectorizer"}

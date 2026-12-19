@@ -34,8 +34,6 @@ For handing in or sharing the assignment, **[report/report.html](report/report.h
 
 ## Run on this computer
 
-**VS Code:** open `Nesteruks.code-workspace` using **File → Open Workspace from File**. It keeps the whole repository visible and selects the prepared `Nesteruks/.venv` interpreter for Python files, including `imdb/load_data.py`. Open a **new terminal** after switching workspaces. This environment includes `pandas`, `datasets`, `seaborn`, `PySide6` and the other dependencies. Choose **Nesteruks: Desktop app** under Run and Debug, or use **Run Python File** on `app.py`.
-
 If an existing interpreter selection overrides the workspace default, use **Ctrl+Shift+P → Python: Select Interpreter → Enter interpreter path** and select `imdb/Nesteruks/.venv/Scripts/python.exe`.
 
 **Quick launch:** double-click `run.cmd` to open the desktop window. It does not depend on PowerShell script policy or your global `python` command. The default global Python installation has no IMDB packages; use this prepared environment.

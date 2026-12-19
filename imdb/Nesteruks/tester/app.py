@@ -15,7 +15,7 @@ if __name__ == "__main__":
         if sys.platform == "win32":
             import ctypes
             ctypes.windll.user32.MessageBoxW(None,
-                "Model Studio could not open. Run run.cmd gui in a terminal to see the error. Details are saved in Nesteruks tester/.cache/startup-error.log.",
+                "Model Studio could not open. Run run.cmd gui in a terminal to see the error. Details are saved in Nesteruks/tester/.cache/startup-error.log.",
                 "Model Studio", 0x10)
         else:
             traceback.print_exc()

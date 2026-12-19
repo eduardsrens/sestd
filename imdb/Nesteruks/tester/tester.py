@@ -13,7 +13,7 @@ import time
 import warnings
 
 HERE = Path(__file__).resolve().parent
-IMDB = HERE.parent
+IMDB = HERE.parent.parent
 for name in (".cache", ".cache/temp", "results"):
     (HERE / name).mkdir(parents=True, exist_ok=True)
 os.environ.update(PYTHONDONTWRITEBYTECODE="1", PYTHONUTF8="1", MPLCONFIGDIR=str(HERE / ".cache/matplotlib"),
@@ -32,7 +32,7 @@ def write_guard():
             return
         path = Path(os.fsdecode(path)).resolve()
         if not path.is_relative_to(HERE):
-            raise PermissionError(f"Read-only protection: writing outside Nesteruks tester is blocked: {path}")
+            raise PermissionError(f"Read-only protection: writing outside Nesteruks/tester is blocked: {path}")
 
     def audit(event, args):
         if event == "open":
@@ -220,7 +220,7 @@ def publish_pointer(args, destination):
     if target is not None:
         target = Path(target).resolve()
         if not target.is_relative_to(HERE):
-            raise ValueError("The result pointer must stay inside Nesteruks tester.")
+            raise ValueError("The result pointer must stay inside Nesteruks/tester.")
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(json.dumps({"result": str(destination.relative_to(HERE))}), encoding="utf-8")
 
