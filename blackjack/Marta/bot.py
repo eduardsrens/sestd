@@ -34,8 +34,6 @@ def _card_value(card):
         return 10
 
 
-
-
 def _hand_value(hand):
     total = 0
     aces = 0

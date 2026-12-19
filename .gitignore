@@ -3,11 +3,11 @@
 *.csv
 *.gz
 data/
-imdb/arturs_rudzitis/sentiment_model.joblib
 
-# Uztrenēti neironu tīklu svari
+# Uztrenēti modeļi (neironu tīklu svari, scikit-learn modeļi)
 *.pt
 *.keras
+*.joblib
 
 # Python kešatmiņa un virtuālās vides
 __pycache__/

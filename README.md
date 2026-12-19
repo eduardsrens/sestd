@@ -8,16 +8,16 @@ Piezīmēs zem tabulas norādīti arī liekie faili un tas, kas vēl jāizlabo.
 
 | Students | Game of Life | Labirints | Tic-Tac-Toe | Blackjack | IMDB | Ceļa zīmes | Čūska |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| [Anastasija](https://github.com/anasteti4ka) | X | X | X | X |  |  |  |
-| [Arturs](https://github.com/Arturs28) | X | X | X ² | X |  |  |  |
+| [Anastasija](https://github.com/anasteti4ka) | X | X | X | X | X ⁶ |  |  |
+| [Arturs](https://github.com/Arturs28) | X | X | X ² | X | X ⁷ |  |  |
 | [Atinava](https://github.com/Atinava) | X | X | – | – |  |  |  |
 | [Elizabete](https://github.com/Elizabeeeth55) | X | – | X | X |  |  | X |
 | [Jānis](https://github.com/Janis9012) | X | X | X | X |  |  |  |
-| [Kitija](https://github.com/kb17182) | X ⁶ | – | X ³ | X |  |  |  |
+| [Kitija](https://github.com/kb17182) | X | X | X ³ | X | X ⁸ |  |  |
 | [Marta](https://github.com/medinika33-blip) | X | X | X | X |  |  | X |
 | [Odrija](https://github.com/Odijs123) | X ⁵ | – | X | X |  |  |  |
 | [Oskars](https://github.com/pullaoskars) | X | X | X ⁴ | X |  |  |  |
-| [Vadims](https://github.com/vadimsnesteruks-spec) | X | X | X ¹ | X |  |  |  |
+| [Vadims](https://github.com/vadimsnesteruks-spec) | X | X | X ¹ | X | X ⁹ |  |  |
 
 ¹ Turnīra programmas idejas (katrs bots atsevišķā procesā, spēle un turnīrs vienā logā, spēļu pārskatīšana) pārņemtas oficiālajā `tic-tac-toe/tournament.py`. Lieks fails: `Tic tac Toe` (tukšs, bez paplašinājuma).
 
@@ -30,7 +30,13 @@ Piezīmēs zem tabulas norādīti arī liekie faili un tas, kas vēl jāizlabo.
 ⁵ Simulācijas loģika atdalīta no saskarnes (`life_model.py`), un tai ir testi (`test_life_model.py`); ir arī divu spēlētāju režīms.
 
 
-⁶ Game of Life programma ir failā `bot.py`; labāks nosaukums būtu `game_of_life.py`.
+⁶ Uztrenētais modelis `model.joblib` (15 MB) izņemts no repozitorija, programma to izveido pati. Fails `report/Atbildes uz #6` ir bez paplašinājuma, labāk `.md`.
+
+⁷ Kopīgajā `.gitignore` bija pievienota rinda tikai savam modelim; tagad `.gitignore` ignorē visus `*.joblib`. Kopīgos failus nemaini. Commit autors ir `valters-prog`: savā klonā iestati savu vārdu un e-pastu (sk. „Darba vides uzstādīšana”, 5. solis).
+
+⁸ Uztrenētais modelis `model.joblib` (15 MB) izņemts no repozitorija, programma to izveido pati. Ir arī `analyze_reviews.py` savu atsauksmju analīzei. 12-12 commitā bija nejauši mainīts Martas `blackjack/Marta/bot.py` (divas tukšas rindas), tas atjaunots.
+
+⁹ Darbvirsmas lietotne (PySide6) un tīmekļa versija (Streamlit), testi. Šīs bibliotēkas nav kursa prasībās, tās jāinstalē papildus: `python -m pip install -r requirements.txt`. Lieki faili: `.vscode/`, `Nesteruks.code-workspace`. Otrā lietotne ir atsevišķā mapē `imdb/Nesteruks tester/` (ārpus savas mapes un ar atstarpi nosaukumā); labāk pārvietot uz `imdb/Nesteruks/tester/`.
 
 Ja tavs darbs ir gatavs, bet tabulā nav atzīmēts, iesūti to ar Pull Request.
 
