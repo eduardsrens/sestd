@@ -1,0 +1,17 @@
+{
+  "models": [
+    {
+      "path": "Kitija/model.joblib",
+      "name": "Kitija",
+      "cleaning": "auto",
+      "enabled": true
+    },
+    {
+      "path": "future_student/model.joblib",
+      "name": "An optional name for a future model",
+      "cleaning": "raw",
+      "enabled": false,
+      "module_aliases": {}
+    }
+  ]
+}
